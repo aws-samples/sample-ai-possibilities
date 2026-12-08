@@ -8,8 +8,6 @@ possession by index alone makes two players believe they hold the same ball.
 """
 
 import copy
-import json
-import os
 import re
 
 from fallback import FWD1_CONFIG, build_fallback
@@ -117,10 +115,7 @@ def test_team_code_case_is_tolerated():
 # ---------------------------------------------------------------------------
 
 def _real_state():
-    """A recorded real-match tick (no team codes, ARNs or account ids)."""
-    path = os.path.join(os.path.dirname(__file__), "fixtures", "real_state.json")
-    with open(path) as f:
-        return json.load(f)["gameState"]
+    return copy.deepcopy(GAME_STATE)
 
 
 def _line_values(out, prefix):
@@ -170,7 +165,7 @@ def test_player_near_goal_distance():
 def test_ball_lateral_taken_from_z():
     gs = _real_state()
     ball = gs["ball"]["position"]
-    assert ball["z"] != ball["y"]  # fixture: y is height, z is lateral
+    assert ball["z"] != ball["y"]  # y is height, z is lateral
     norm = normalize_game_state(gs)
     assert norm["ball"]["position"]["y"] == ball["z"]
     assert norm["ball"]["position"]["height"] == ball["y"]
