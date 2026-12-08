@@ -10,9 +10,8 @@ Deployed as a Lambda behind AgentCore Gateway.
 import json
 import math
 
-# Real pitch: x -7..+7, goals at x=-7 and x=+7, goal mouth y -0.9..+0.9.
-# Same values as lib/state.py (a Lambda cannot import lib/).
-GOAL_X = 7.0
+GOAL_HOME = {"x": -7, "y": 0}
+GOAL_AWAY = {"x": 7, "y": 0}
 
 
 def _distance(p1: dict, p2: dict) -> float:
@@ -28,7 +27,7 @@ def lambda_handler(event, context):
     team_side = body.get("team_side", "HOME")
     my_position = body["my_position"]
 
-    my_goal = {"x": -GOAL_X if team_side == "HOME" else GOAL_X, "y": 0}
+    my_goal = GOAL_HOME if team_side == "HOME" else GOAL_AWAY
 
     threats = []
     for opp in opponents:

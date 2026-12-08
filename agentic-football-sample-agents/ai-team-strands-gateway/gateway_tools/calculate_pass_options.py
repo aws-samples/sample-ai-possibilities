@@ -34,7 +34,7 @@ def _interception_risk(passer: dict, receiver: dict, opponents: list[dict]) -> f
         dist_to_lane = math.sqrt((opp["x"] - closest_x) ** 2 + (opp["y"] - closest_y) ** 2)
 
         if dist_to_lane < 1.0:
-            risk = max(risk, 1.0 - dist_to_lane)
+            risk = max(risk, 1.0 - (dist_to_lane / 1.0))
 
     return min(risk, 0.95)
 

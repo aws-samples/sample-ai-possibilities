@@ -9,10 +9,10 @@ Deployed as a Lambda behind AgentCore Gateway.
 import json
 import math
 
-# Real pitch: x -7..+7, goals at x=-7 and x=+7, goal mouth y -0.9..+0.9.
-# Same values as lib/state.py (a Lambda cannot import lib/).
-GOAL_X = 7.0
-GOAL_HALF_WIDTH = 0.9
+# Goal center positions
+GOAL_HOME = {"x": -7, "y": 0}  # HOME team's goal
+GOAL_AWAY = {"x": 7, "y": 0}   # AWAY team's goal
+GOAL_HALF_WIDTH = 0.9  # approximate half-width of goal
 
 
 def _distance(p1: dict, p2: dict) -> float:
@@ -29,7 +29,7 @@ def lambda_handler(event, context):
     blockers = body.get("blocker_positions", [])
 
     # Target goal (opponent's goal)
-    goal = {"x": GOAL_X if team_side == "HOME" else -GOAL_X, "y": 0}
+    goal = GOAL_AWAY if team_side == "HOME" else GOAL_HOME
 
     dist_to_goal = _distance(shooter, goal)
     dist_gk_to_goal = _distance(gk_pos, goal)
@@ -40,7 +40,7 @@ def lambda_handler(event, context):
     angle_factor = min(1.0, angle_to_goal / 0.15)
 
     # Distance factor: closer = better
-    distance_factor = max(0.0, 1.0 - (dist_to_goal / GOAL_X))
+    distance_factor = max(0.0, 1.0 - (dist_to_goal / 7.0))
 
     # GK positioning factor: GK off-center = better chance
     gk_offset = abs(gk_pos["y"])
