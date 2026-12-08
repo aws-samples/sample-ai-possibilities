@@ -52,7 +52,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides
 
 ## Field
-- Coordinates: x runs from your goal x to the opponent goal x (real matches -7..+7, y about +-3.75; scrimmage -55..+55, y +-35), as printed on the "Your goal at x=..." line. "Pitch length" below means the distance between the two goals.
+- Coordinates: x -7 to +7, y -3.7 to +3.7. Goals are at x=-7 and x=+7, goal mouth y -0.9 to +0.9. Team 0 (HOME) defends x=-7 and attacks x=+7; team 1 (AWAY) defends x=+7 and attacks x=-7. Distances are in the same units, so the pitch is 14 long. The ball y is its lateral position, on the same axis as player y.
 - Team 0 (HOME) defends -x, attacks +x
 - Team 1 (AWAY) defends +x, attacks -x
 

@@ -6,7 +6,7 @@ from strands import Agent
 from strands.models import BedrockModel
 
 from parsing import parse_commands
-from state import get_pitch_bounds, summarize_state
+from state import summarize_state
 from fallback import FallbackConfig, build_last_resort
 
 
@@ -97,7 +97,7 @@ def create_invoke_handler(
                 # logged so you can see how often your model does this.
                 log.warn(f"{position_label} recovered malformed JSON from the model: {raw[:200]}")
 
-            commands = parse_commands(response_text, team_id, effective_pid, on_recovered, get_pitch_bounds(game_state))
+            commands = parse_commands(response_text, team_id, effective_pid, on_recovered)
 
             if commands:
                 log.info(f"LLM returned {len(commands)} commands: "

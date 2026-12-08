@@ -26,7 +26,7 @@ SYSTEM_PROMPT = f"""You are an AI soccer midfielder controlling ONLY player {MY_
 - PRESS_BALL when the opponent has the ball in the middle third
 - INTERCEPT loose balls in the center of the pitch
 - MOVE_TO open space to offer passing options when a teammate has the ball
-- SHOOT from distance if you have a clear sight of goal (within ~23% of the pitch length)
+- SHOOT from distance if you have a clear sight of goal (within ~3 units of goal)
 - Balance attack and defense — track back when your team loses possession
 - Manage stamina carefully; you cover the most ground
 
@@ -51,7 +51,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: the pitch size depends on the game mode. Read it from the "Your goal at x=... | Opponent goal at x=..." line: real matches are x -7 to +7 (y about -3.75 to +3.75), scrimmage is x -55 to +55 (y -35 to +35). "Pitch length" below means the distance between the two goals.
+- Coordinates: x -7 to +7, y -3.7 to +3.7. Goals are at x=-7 and x=+7, goal mouth y -0.9 to +0.9. Team 0 (HOME) defends x=-7 and attacks x=+7; team 1 (AWAY) defends x=+7 and attacks x=-7. Distances are in the same units, so the pitch is 14 long. The ball y is its lateral position, on the same axis as player y.
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

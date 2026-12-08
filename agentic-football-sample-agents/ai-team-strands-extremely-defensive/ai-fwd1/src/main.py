@@ -27,7 +27,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY DEFENSIVE AI soccer forward controlling
 - MARK the opponent's defender or midfielder — deny them space.
 - PRESS_BALL when an opponent has the ball near the halfway line.
 - INTERCEPT loose balls in the center of the pitch.
-- Only SHOOT if the ball falls to you inside the opponent's box (~14% of the pitch length from goal). Otherwise pass back.
+- Only SHOOT if the ball falls to you inside the opponent's box (~2 units from goal). Otherwise pass back.
 - When you have the ball, PASS backwards to the midfielder or defender immediately.
 - Conserve stamina — walk into position, only sprint for defensive emergencies.
 - SET_STANCE to Defend (2) always.
@@ -53,7 +53,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides
 
 ## Field
-- Coordinates: x runs from your goal x to the opponent goal x (real matches -7..+7, y about +-3.75; scrimmage -55..+55, y +-35), as printed on the "Your goal at x=..." line. "Pitch length" below means the distance between the two goals.
+- Coordinates: x -7 to +7, y -3.7 to +3.7. Goals are at x=-7 and x=+7, goal mouth y -0.9 to +0.9. Team 0 (HOME) defends x=-7 and attacks x=+7; team 1 (AWAY) defends x=+7 and attacks x=-7. Distances are in the same units, so the pitch is 14 long. The ball y is its lateral position, on the same axis as player y.
 - Team 0 (HOME) defends -x, attacks +x
 - Team 1 (AWAY) defends +x, attacks -x
 

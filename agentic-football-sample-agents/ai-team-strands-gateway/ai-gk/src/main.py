@@ -42,7 +42,7 @@ ONE-SHOT: MOVE_TO, PASS, SHOOT, SLIDE_TACKLE, GK_DISTRIBUTE
 MAINTAINED: PRESS_BALL, INTERCEPT, FOLLOW_PLAYER
 TACTICAL: SET_STANCE, CLEAR_OVERRIDE, RESET
 
-## Field: real matches x=-7 to +7, y about -3.75 to +3.75; scrimmage x=-55 to +55, y=-35 to +35 (read it from the "Your goal at x=..." line). Team 0 (HOME) defends -x. "Pitch length" = distance between the two goals.
+## Field: x -7 to +7, y -3.7 to +3.7. Goals are at x=-7 and x=+7, goal mouth y -0.9 to +0.9. Team 0 (HOME) defends x=-7 and attacks x=+7; team 1 (AWAY) defends x=+7 and attacks x=-7. Distances are in the same units, so the pitch is 14 long. The ball y is its lateral position, on the same axis as player y.
 
 ## Response
 Return ONLY a JSON array with exactly ONE command for player {MY_PLAYER_ID}.

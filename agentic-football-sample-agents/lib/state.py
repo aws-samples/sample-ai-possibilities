@@ -91,48 +91,53 @@ def _possession_idx(ball: dict):
 
 
 # ---------------------------------------------------------------------------
-# Pitch frame
+# Pitch
 #
-# The game server sends two coordinate frames and neither payload carries a
-# pitch-size key, so the frame is inferred from the positions themselves:
-#   * real matches:      x about -7.2..+7.2, lateral about +-3.75, players
-#                        capped near |x| 6.4. The goal line is x = +-7.0.
-#   * platform scrimmage: GKs spawn at x = +-50, goal line x = +-55,
-#                        lateral about +-35.
-# Any player or ball with |x| above FRAME_DETECT_X cannot be on the real
-# pitch, so it marks the scrimmage frame. With nothing to measure (for
-# example the empty players list at match start) the real frame is used.
+# One fixed pitch, measured over 1,376 recorded real matches: players stay
+# within x -6.6..+6.6 and y -3.6..+3.7, the ball within x -7.2..+7.2 and
+# y -3.9..+3.9. Goals sit at x = -7 and x = +7 (the ball is at |x| 6.65..7.23
+# when a goal is scored) with the mouth spanning y -0.9..+0.9.
 # ---------------------------------------------------------------------------
-REAL_GOAL_X = 7.0
-REAL_HALF_WIDTH = 3.75
-SCRIMMAGE_GOAL_X = 55.0
-SCRIMMAGE_HALF_WIDTH = 35.0
-FRAME_DETECT_X = 10.0
-def detect_frame(game_state: dict | None) -> str:
-    """Return "scrimmage" or "real" for a gameState (default "real")."""
-    if not isinstance(game_state, dict):
-        return "real"
-    xs = []
-    ball_pos = (game_state.get("ball") or {}).get("position") or {}
-    xs.append(ball_pos.get("x"))
-    for p in game_state.get("players") or []:
-        xs.append((p.get("position") or {}).get("x"))
-    if any(isinstance(x, (int, float)) and abs(x) > FRAME_DETECT_X for x in xs):
-        return "scrimmage"
-    return "real"
-def get_pitch_bounds(game_state: dict | None = None) -> tuple[float, float]:
-    """Return (goal_line_x, half_width) for the frame of this gameState."""
-    if detect_frame(game_state) == "scrimmage":
-        return SCRIMMAGE_GOAL_X, SCRIMMAGE_HALF_WIDTH
-    return REAL_GOAL_X, REAL_HALF_WIDTH
-def get_goal_positions(team_id: int, game_state: dict | None = None) -> tuple[float, float]:
-    """Return (my_goal_x, opp_goal_x) based on team, on the gameState's frame.
-    Without a game_state the real-match frame (+-7) is used.
-    """
-    goal_x, _ = get_pitch_bounds(game_state)
+GOAL_X = 7.0
+PITCH_HALF_LENGTH = GOAL_X
+PITCH_LENGTH = 2 * GOAL_X  # 14
+PITCH_HALF_WIDTH = 3.7
+GOAL_HALF_WIDTH = 0.9
+
+
+def get_goal_positions(team_id: int) -> tuple[float, float]:
+    """Return (my_goal_x, opp_goal_x): team 0 defends x=-7, team 1 defends x=+7."""
     if team_id == 0:
-        return -goal_x, goal_x
-    return goal_x, -goal_x
+        return -GOAL_X, GOAL_X
+    return GOAL_X, -GOAL_X
+
+
+def normalize_game_state(game_state: dict | None) -> dict:
+    """Return a copy of game_state whose ball uses the same axes as players.
+
+    The tick payload gives players position {x, y} with y = lateral, but gives
+    the ball position {x, y, z} with y = height (about 0.16 when resting) and
+    z = lateral. Read as-is the ball always looks to be on the centre line.
+    Here the ball's lateral coordinate (position.z, or position.y when z is
+    absent) becomes ``y``, and the height moves to ``height``; ``z`` is
+    dropped. The same is done for ball velocity. Applying it twice is safe.
+    """
+    if not isinstance(game_state, dict) or not isinstance(game_state.get("ball"), dict):
+        return game_state if isinstance(game_state, dict) else {}
+    ball = dict(game_state["ball"])
+    for key in ("position", "velocity"):
+        vec = ball.get(key)
+        if not isinstance(vec, dict):
+            continue
+        out = {k: v for k, v in vec.items() if k != "z"}
+        if "z" in vec:
+            out["y"] = vec["z"]
+            if "y" in vec:
+                out["height"] = vec["y"]
+        ball[key] = out
+    return {**game_state, "ball": ball}
+
+
 def get_possession_info(ball: dict, players: list, team_id: int) -> tuple:
     """Return (possession_id, ball_status_str, we_have_ball).
 
@@ -188,6 +193,7 @@ def summarize_state(
     position_label: str,
 ) -> str:
     """Build a concise text summary of the game state for a single-player agent."""
+    game_state = normalize_game_state(game_state)
     ball = game_state.get("ball", {})
     ball_pos = ball.get("position", {"x": 0, "y": 0})
     score = game_state.get("score", {})
@@ -207,7 +213,7 @@ def summarize_state(
     me = next((p for p in my_team if _player_idx(p) == my_player_id), None)
     possession_id, ball_status, _ = get_possession_info(ball, players, team_id)
 
-    my_goal_x, opp_goal_x = get_goal_positions(team_id, game_state)
+    my_goal_x, opp_goal_x = get_goal_positions(team_id)
 
     lines = [
         f"Time: {game_time:.0f}s | Score: {score.get('home',0)}-{score.get('away',0)} | "

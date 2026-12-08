@@ -15,9 +15,10 @@ import re
 from fallback import FWD1_CONFIG, build_fallback
 from parsing import parse_commands
 from state import (
-    detect_frame,
+    GOAL_X,
+    PITCH_HALF_WIDTH,
     get_goal_positions,
-    get_pitch_bounds,
+    normalize_game_state,
     get_possession_info,
     holder_is_me,
     summarize_state,
@@ -114,36 +115,32 @@ def test_team_code_case_is_tolerated():
 
 
 # ---------------------------------------------------------------------------
-# Coordinate frame: real matches (+-7) and scrimmage (+-55)
+# Real pitch: x -7..+7, y -3.7..+3.7, goals at x=-7 and x=+7
 # ---------------------------------------------------------------------------
+
 def _real_state():
     """A recorded real-match tick (no team codes, ARNs or account ids)."""
     path = os.path.join(os.path.dirname(__file__), "fixtures", "real_state.json")
     with open(path) as f:
         return json.load(f)["gameState"]
+
+
 def _line_values(out, prefix):
     return [float(v) for v in re.findall(prefix + r"=([-\d.]+)", out)]
-def test_detect_frame():
-    assert detect_frame(_real_state()) == "real"
-    assert detect_frame(GAME_STATE) == "scrimmage"
-    assert detect_frame({"players": [], "ball": {}}) == "real"  # documented fallback
-    assert detect_frame(None) == "real"
-    assert get_pitch_bounds(_real_state()) == (7.0, 3.75)
-    assert get_pitch_bounds(GAME_STATE) == (55.0, 35.0)
-    print("=== FRAME: real/scrimmage detected, empty state defaults to real ===")
-def test_goal_positions_both_frames():
-    real, scrim = _real_state(), GAME_STATE
-    assert get_goal_positions(HOME, real) == (-7.0, 7.0)
-    assert get_goal_positions(AWAY, real) == (7.0, -7.0)
-    assert get_goal_positions(HOME, scrim) == (-55.0, 55.0)
-    assert get_goal_positions(AWAY, scrim) == (55.0, -55.0)
-    assert get_goal_positions(HOME) == (-7.0, 7.0)  # no state: real frame
-    print("=== GOALS: +-7 real, +-55 scrimmage, both teams ===")
-def test_real_frame_distances_match_positions():
+
+
+def test_pitch_constants():
+    assert GOAL_X == 7.0 and PITCH_HALF_WIDTH == 3.7
+    assert get_goal_positions(HOME) == (-7.0, 7.0)
+    assert get_goal_positions(AWAY) == (7.0, -7.0)
+    print("=== PITCH: goals at x=+-7, team 0 defends -7, team 1 defends +7 ===")
+
+
+def test_real_pitch_distances_match_positions():
     gs = _real_state()
     for team, pid, label in ((HOME, 3, "FWD1"), (AWAY, 3, "FWD1"), (HOME, 2, "MID")):
         out = summarize_state(gs, team, pid, label)
-        my_goal, opp_goal = get_goal_positions(team, gs)
+        my_goal, opp_goal = get_goal_positions(team)
         assert f"Your goal at x={my_goal:.0f} | Opponent goal at x={opp_goal:.0f}" in out
         me = next(p for p in gs["players"] if p["agentId"] == f"agentId_{pid}"
                   and p["teamCode"] == ("home" if team == HOME else "away"))
@@ -157,47 +154,92 @@ def test_real_frame_distances_match_positions():
                 want = abs(p["position"]["x"] - my_goal)
                 line = next(l for l in out.splitlines() if l.startswith(f"  P{pid_o}:"))
                 assert abs(float(re.search(r"distToMyGoal=([-\d.]+)", line).group(1)) - want) < 0.06
-    print("=== REAL FRAME: distOppGoal / distToMyGoal consistent with positions ===")
-def test_real_frame_player_near_goal():
+    print("=== REAL PITCH: distOppGoal / distToMyGoal consistent with positions ===")
+
+
+def test_player_near_goal_distance():
     gs = copy.deepcopy(_real_state())
     me = next(p for p in gs["players"] if p["teamCode"] == "home" and p["agentId"] == "agentId_3")
-    me["position"]["x"] = 5.0  # near the opponent goal at x=7
+    me["position"]["x"] = -2.0  # 9 from the opponent goal at x=7, not ~57
     out = summarize_state(gs, HOME, 3, "FWD1")
-    assert "distOppGoal=2.0" in out, out
+    assert "distOppGoal=9.0" in out, out
     gs2 = copy.deepcopy(gs)
     me2 = next(p for p in gs2["players"] if p["teamCode"] == "away" and p["agentId"] == "agentId_3")
     me2["position"]["x"] = -5.0  # AWAY attacks -x
     assert "distOppGoal=2.0" in summarize_state(gs2, AWAY, 3, "FWD1")
-    print("=== REAL FRAME: x=5 is 2.0 from the goal for team 0, x=-5 for team 1 ===")
-def test_scrimmage_frame_unchanged():
-    gs = GAME_STATE
-    out = summarize_state(gs, HOME, HOLDER_IDX, "FWD1")
-    assert "Your goal at x=-55 | Opponent goal at x=55" in out
-    assert "distOppGoal=41.0" in out  # player at x=14
-    assert "P0: (50.0,0.0) distToMyGoal=105.0" in out
-    out1 = summarize_state(gs, AWAY, 1, "MID")
-    assert "Your goal at x=55 | Opponent goal at x=-55" in out1
-    assert "distOppGoal=65.0" in out1  # away P1 at x=10
-    print("=== SCRIMMAGE FRAME: +-55 numbers unchanged ===")
-def test_fallback_scales_with_frame():
+    print("=== PITCH: forward at x=-2 is 9.0 from goal; away at x=-5 is 2.0 ===")
+
+
+def test_ball_lateral_taken_from_z():
+    gs = _real_state()
+    ball = gs["ball"]["position"]
+    assert ball["z"] != ball["y"]  # fixture: y is height, z is lateral
+    norm = normalize_game_state(gs)
+    assert norm["ball"]["position"]["y"] == ball["z"]
+    assert norm["ball"]["position"]["height"] == ball["y"]
+    assert "z" not in norm["ball"]["position"]
+    assert gs["ball"]["position"]["z"] == ball["z"]  # input not mutated
+    assert normalize_game_state(norm) == norm  # idempotent
+    out = summarize_state(gs, HOME, 3, "FWD1")
+    assert f"Ball: ({ball['x']:.1f}, {ball['z']:.1f})" in out, out
+    print("=== BALL: lateral read from position.z, height kept apart ===")
+
+
+def test_ball_velocity_lateral_taken_from_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["velocity"] = {"x": 1.0, "y": 0.2, "z": -0.5}
+    vel = normalize_game_state(gs)["ball"]["velocity"]
+    assert vel["x"] == 1.0 and vel["y"] == -0.5 and "z" not in vel
+    print("=== BALL: velocity lateral read from z ===")
+
+
+def test_ball_falls_back_to_y_without_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["position"] = {"x": 1.0, "y": 2.5}
+    gs["ball"]["velocity"] = {"x": 0.0, "y": 1.5}
+    norm = normalize_game_state(gs)
+    assert norm["ball"]["position"] == {"x": 1.0, "y": 2.5}
+    assert norm["ball"]["velocity"] == {"x": 0.0, "y": 1.5}
+    assert "Ball: (1.0, 2.5)" in summarize_state(gs, HOME, 3, "FWD1")
+    assert normalize_game_state({}) == {} and normalize_game_state(None) == {}
+    print("=== BALL: no z, y is taken as lateral ===")
+
+
+def test_fallback_uses_real_pitch_units():
     gs = copy.deepcopy(_real_state())
     gs["ball"]["possessionAgentId"] = "agentId_3"
     gs["ball"]["isFree"] = False
     fb = build_fallback(FWD1_CONFIG)
-    # FWD1 with the ball at x=-2.4, 9.4 from goal: 25*0.127=3.2 shoot range, so it advances
+    me = next(p for p in gs["players"] if p["teamCode"] == "home" and p["agentId"] == "agentId_3")
+    me["position"]["x"] = -2.0  # 9 from goal: too far to shoot, advances
     cmd = fb(gs, HOME, 3)[0]
     assert cmd["commandType"] == "MOVE_TO"
-    assert abs(cmd["parameters"]["target_x"]) <= 7.0 and abs(cmd["parameters"]["target_y"]) <= 3.75
-    me = next(p for p in gs["players"] if p["teamCode"] == "home" and p["agentId"] == "agentId_3")
-    me["position"]["x"] = 5.0  # 2.0 from goal, inside the scaled shoot range
+    assert abs(cmd["parameters"]["target_x"]) <= 7.0 and abs(cmd["parameters"]["target_y"]) <= 3.7
+    me["position"]["x"] = 5.0  # 2.0 from goal, inside the 3.0 shoot range
     assert fb(gs, HOME, 3)[0]["commandType"] == "SHOOT"
-    print("=== FALLBACK: thresholds and targets scale to the real frame ===")
-def test_parse_commands_clamps_to_frame_bounds():
+    print("=== FALLBACK: thresholds and targets are in real-pitch units ===")
+
+
+def test_fallback_tracks_ball_lateral_from_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["isFree"] = True
+    gs["ball"].pop("possessionAgentId", None)
+    gs["ball"]["position"] = {"x": 0.0, "y": 0.16, "z": 2.0}  # lateral 2.0, height 0.16
+    from fallback import GK_CONFIG
+    cmd = build_fallback(GK_CONFIG)(gs, HOME, 0)[0]
+    assert cmd["commandType"] == "MOVE_TO"
+    assert abs(cmd["parameters"]["target_y"] - 1.0) < 1e-9  # 2.0 * 0.5, not 0.16 * 0.5
+    print("=== FALLBACK: GK tracks ball lateral from z ===")
+
+
+def test_parse_commands_clamps_to_real_pitch():
     text = '[{"commandType":"MOVE_TO","parameters":{"target_x":40,"target_y":-30}}]'
-    assert parse_commands(text, HOME, 1)[0]["parameters"] == {"target_x": 40, "target_y": -30}
-    got = parse_commands(text, HOME, 1, bounds=get_pitch_bounds(_real_state()))[0]["parameters"]
-    assert got == {"target_x": 7.0, "target_y": -3.75}
-    print("=== PARSING: MOVE_TO clamped to the detected frame ===")
+    assert parse_commands(text, HOME, 1)[0]["parameters"] == {"target_x": 7.0, "target_y": -3.7}
+    text = '[{"commandType":"MOVE_TO","parameters":{"target_x":-9,"target_y":3}}]'
+    assert parse_commands(text, HOME, 1)[0]["parameters"] == {"target_x": -7.0, "target_y": 3}
+    print("=== PARSING: MOVE_TO clamped to x +-7, y +-3.7 ===")
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:

@@ -116,8 +116,8 @@ def test_move_to_still_clamped():
     cmds = parse_commands(
         '[{"commandType":"MOVE_TO","parameters":{"target_x":900,"target_y":-900}}]',
         TEAM_ID, MY_PLAYER_ID)
-    assert cmds[0]["parameters"]["target_x"] == 55
-    assert cmds[0]["parameters"]["target_y"] == -35
+    assert cmds[0]["parameters"]["target_x"] == 7.0
+    assert cmds[0]["parameters"]["target_y"] == -3.7
 
 
 def test_bracket_in_prose_does_not_eat_the_command():

@@ -3,6 +3,7 @@
 import re
 
 from json_tolerant import parse_json_tolerant
+from state import GOAL_X, PITCH_HALF_WIDTH
 
 VALID_COMMANDS = {
     "MOVE_TO", "PASS", "SHOOT", "SLIDE_TACKLE", "PRESS_BALL", "INTERCEPT", "MARK",
@@ -10,7 +11,7 @@ VALID_COMMANDS = {
 }
 
 
-def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None, bounds=(55, 35)) -> list[dict]:
+def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None, bounds=(GOAL_X, PITCH_HALF_WIDTH)) -> list[dict]:
     """Extract commands from LLM response, forcing the given player ID on all commands.
 
     A model that writes Python-flavoured JSON (``True`` instead of ``true``, a trailing
@@ -94,7 +95,7 @@ def _clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
-def _tag_commands(commands: list, team_id: int, my_player_id: int, bounds=(55, 35)) -> list[dict]:
+def _tag_commands(commands: list, team_id: int, my_player_id: int, bounds=(GOAL_X, PITCH_HALF_WIDTH)) -> list[dict]:
     """Add teamId and playerId to each command, filtering to valid ones."""
     result = []
     for cmd in commands:
