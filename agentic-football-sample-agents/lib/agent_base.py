@@ -59,6 +59,7 @@ def create_invoke_handler(
     position_label: str,
     fallback_fn: Callable[[dict, int, int], list[dict]],
     fallback_cfg: FallbackConfig,
+    clear_history: bool = True,
 ):
     """Create and register the @app.entrypoint invoke handler.
 
@@ -88,6 +89,8 @@ def create_invoke_handler(
             )
             log.info(f"{position_label} agent invoked for team {team_id}, controlling player {effective_pid}")
 
+            if clear_history:
+                agent.messages.clear()  # each tick is independent; stops earlier ticks' prompts and replies piling up
             response = agent(state_summary)
             response_text = str(response)
 
