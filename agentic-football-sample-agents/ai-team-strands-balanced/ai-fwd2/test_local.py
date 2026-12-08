@@ -43,7 +43,7 @@ def test_fallback_shoot():
     print(f"=== FALLBACK SHOOT ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][4]["position"] = {"x": 40, "y": 8}  # near opp goal
+    state["players"][4]["position"] = {"x": 5.0, "y": 2.0}  # near opp goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
@@ -58,7 +58,7 @@ def test_fallback_advance():
     print(f"=== FALLBACK ADVANCE ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][4]["position"] = {"x": 10, "y": 8}  # far from goal
+    state["players"][4]["position"] = {"x": 1.0, "y": 2.0}  # far from goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
@@ -72,7 +72,7 @@ def test_parse():
     print("=== PARSE TESTS ===")
     tests = [
         ('[{"commandType":"SHOOT","playerId":4,"parameters":{"aim_location":"BL","power":0.9},"duration":0}]', 1),
-        ('[{"commandType":"MOVE_TO","playerId":4,"parameters":{"target_x":33,"target_y":8,"sprint":true},"duration":0}]', 1),
+        ('[{"commandType":"MOVE_TO","playerId":4,"parameters":{"target_x":5,"target_y":2,"sprint":true},"duration":0}]', 1),
         ("invalid json", 0),
         ('[]', 0),
     ]
