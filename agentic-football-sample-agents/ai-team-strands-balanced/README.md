@@ -220,8 +220,7 @@ safety net, not a substitute for asking clearly for JSON.
 
 ## Field Coordinates
 
-- Pitch: x -7 to +7, y -3.7 to +3.7 (14 long)
-- Goals at x=-7 and x=+7, goal mouth y -0.9 to +0.9
-- The ball's y is its lateral position, on the same axis as player y (the tick payload sends the ball as x, y=height, z=lateral; `lib/state.py` normalises it)
+- x: roughly -7 to +7
+- y: roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
