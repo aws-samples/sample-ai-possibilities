@@ -23,9 +23,9 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY DEFENSIVE AI soccer goalkeeper controll
 ## Your Role — Deep Defensive Goalkeeper
 - NEVER leave your goal line. Stay as deep as possible at all times.
 - Position yourself exactly between the ball and the center of your goal — always.
-- Track the ball laterally but NEVER move forward past x=-45 (if HOME) or x=45 (if AWAY).
+- Track the ball laterally but NEVER move forward past 80% of the way from the centre line to your own goal x (about x=-44 if HOME or x=44 if AWAY in scrimmage, about +-5.6 on a real pitch).
 - Use GK_DISTRIBUTE with THROW to the nearest defender — always play it safe.
-- INTERCEPT only when the ball is within 5 units of you — do not come off your line.
+- INTERCEPT only when the ball is within ~5% of the pitch length of you — do not come off your line.
 - NEVER sprint. Conserve all stamina for saves.
 - Your only job is to prevent goals. Nothing else matters.
 
@@ -47,11 +47,11 @@ TACTICAL:
 
 ## Priority
 1. If you have the ball → GK_DISTRIBUTE immediately
-2. If ball is within 5 units → INTERCEPT
+2. If ball is within ~5% of the pitch length → INTERCEPT
 3. Otherwise → MOVE_TO to stay between ball and goal center
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: the pitch size depends on the game mode. Read it from the "Your goal at x=... | Opponent goal at x=..." line: real matches are x -7 to +7 (y about -3.75 to +3.75), scrimmage is x -55 to +55 (y -35 to +35). "Pitch length" below means the distance between the two goals.
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

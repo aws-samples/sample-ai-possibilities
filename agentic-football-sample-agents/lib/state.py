@@ -90,13 +90,49 @@ def _possession_idx(ball: dict):
     return ball.get("possessionPlayerId")
 
 
-def get_goal_positions(team_id: int) -> tuple[float, float]:
-    """Return (my_goal_x, opp_goal_x) based on team."""
+# ---------------------------------------------------------------------------
+# Pitch frame
+#
+# The game server sends two coordinate frames and neither payload carries a
+# pitch-size key, so the frame is inferred from the positions themselves:
+#   * real matches:      x about -7.2..+7.2, lateral about +-3.75, players
+#                        capped near |x| 6.4. The goal line is x = +-7.0.
+#   * platform scrimmage: GKs spawn at x = +-50, goal line x = +-55,
+#                        lateral about +-35.
+# Any player or ball with |x| above FRAME_DETECT_X cannot be on the real
+# pitch, so it marks the scrimmage frame. With nothing to measure (for
+# example the empty players list at match start) the real frame is used.
+# ---------------------------------------------------------------------------
+REAL_GOAL_X = 7.0
+REAL_HALF_WIDTH = 3.75
+SCRIMMAGE_GOAL_X = 55.0
+SCRIMMAGE_HALF_WIDTH = 35.0
+FRAME_DETECT_X = 10.0
+def detect_frame(game_state: dict | None) -> str:
+    """Return "scrimmage" or "real" for a gameState (default "real")."""
+    if not isinstance(game_state, dict):
+        return "real"
+    xs = []
+    ball_pos = (game_state.get("ball") or {}).get("position") or {}
+    xs.append(ball_pos.get("x"))
+    for p in game_state.get("players") or []:
+        xs.append((p.get("position") or {}).get("x"))
+    if any(isinstance(x, (int, float)) and abs(x) > FRAME_DETECT_X for x in xs):
+        return "scrimmage"
+    return "real"
+def get_pitch_bounds(game_state: dict | None = None) -> tuple[float, float]:
+    """Return (goal_line_x, half_width) for the frame of this gameState."""
+    if detect_frame(game_state) == "scrimmage":
+        return SCRIMMAGE_GOAL_X, SCRIMMAGE_HALF_WIDTH
+    return REAL_GOAL_X, REAL_HALF_WIDTH
+def get_goal_positions(team_id: int, game_state: dict | None = None) -> tuple[float, float]:
+    """Return (my_goal_x, opp_goal_x) based on team, on the gameState's frame.
+    Without a game_state the real-match frame (+-7) is used.
+    """
+    goal_x, _ = get_pitch_bounds(game_state)
     if team_id == 0:
-        return -55.0, 55.0
-    return 55.0, -55.0
-
-
+        return -goal_x, goal_x
+    return goal_x, -goal_x
 def get_possession_info(ball: dict, players: list, team_id: int) -> tuple:
     """Return (possession_id, ball_status_str, we_have_ball).
 
@@ -171,7 +207,7 @@ def summarize_state(
     me = next((p for p in my_team if _player_idx(p) == my_player_id), None)
     possession_id, ball_status, _ = get_possession_info(ball, players, team_id)
 
-    my_goal_x, opp_goal_x = get_goal_positions(team_id)
+    my_goal_x, opp_goal_x = get_goal_positions(team_id, game_state)
 
     lines = [
         f"Time: {game_time:.0f}s | Score: {score.get('home',0)}-{score.get('away',0)} | "

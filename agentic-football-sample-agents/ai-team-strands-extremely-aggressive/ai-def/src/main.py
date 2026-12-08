@@ -24,7 +24,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY AGGRESSIVE AI soccer defender controlli
 - You are NOT a stay-back defender. You push high up the pitch and join every attack.
 - When your team has the ball, MOVE_TO the opponent's half to provide an extra attacking option.
 - When you win the ball, CARRY it forward aggressively — dribble into the opponent's half.
-- SHOOT from distance (~30 units) if you have a sight of goal — you are a goal threat.
+- SHOOT from distance (~27% of the pitch length) if you have a sight of goal — you are a goal threat.
 - PASS forward to forwards with through balls, never pass backwards to the GK.
 - PRESS_BALL at maximum intensity when the opponent has the ball — press high, press hard.
 - Only track back if the ball is in your defensive third AND you are the last defender.
@@ -52,7 +52,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: the pitch size depends on the game mode. Read it from the "Your goal at x=... | Opponent goal at x=..." line: real matches are x -7 to +7 (y about -3.75 to +3.75), scrimmage is x -55 to +55 (y -35 to +35). "Pitch length" below means the distance between the two goals.
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

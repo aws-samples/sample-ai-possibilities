@@ -12,6 +12,19 @@ Deployed as a Lambda behind AgentCore Gateway.
 import json
 import math
 
+# The game server uses two coordinate frames and sends no pitch size, so the
+# frame is inferred from the positions passed in (same rule as lib/state.py):
+# any |x| above 10 means the scrimmage frame (goal line x=55), otherwise the
+# real-match frame (goal line x=7).
+REAL_GOAL_X = 7.0
+SCRIMMAGE_GOAL_X = 55.0
+FRAME_DETECT_X = 10.0
+def _goal_line_x(points) -> float:
+    for p in points:
+        if abs(p.get("x", 0)) > FRAME_DETECT_X:
+            return SCRIMMAGE_GOAL_X
+    return REAL_GOAL_X
+
 
 def _distance(x1: float, y1: float, x2: float, y2: float) -> float:
     return math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
@@ -32,20 +45,22 @@ def lambda_handler(event, context):
     team_side = body.get("team_side", "HOME")  # HOME defends -x, AWAY defends +x
     my_position = body.get("my_position", {"x": 0, "y": 0})
 
+    g = _goal_line_x(opponents + [my_position])
+    scale = g / SCRIMMAGE_GOAL_X  # zone numbers below are written for the 55 frame
     # Define zone x-ranges based on team side
     if team_side == "HOME":
         zones = {"defense": (-55, -15), "midfield": (-15, 15), "attack": (15, 52)}
     else:
         zones = {"defense": (15, 55), "midfield": (-15, 15), "attack": (-52, -15)}
 
-    x_min, x_max = zones.get(zone, zones["midfield"])
-    y_min, y_max = -30, 30
+    x_min, x_max = (v * scale for v in zones.get(zone, zones["midfield"]))
+    y_min, y_max = -30 * scale, 30 * scale
 
     # Sample grid points and find the one with max distance from opponents
     best_point = None
     best_score = -1
 
-    step = 5
+    step = 5 * scale
     x = x_min
     while x <= x_max:
         y = y_min

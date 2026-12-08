@@ -52,7 +52,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides
 
 ## Field
-- x: -55 to +55, y: -35 to +35
+- Coordinates: x runs from your goal x to the opponent goal x (real matches -7..+7, y about +-3.75; scrimmage -55..+55, y +-35), as printed on the "Your goal at x=..." line. "Pitch length" below means the distance between the two goals.
 - Team 0 (HOME) defends -x, attacks +x
 - Team 1 (AWAY) defends +x, attacks -x
 

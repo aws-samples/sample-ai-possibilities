@@ -32,7 +32,7 @@ You have MEMORY of previous ticks. Use recalled history to:
 - PRESS_BALL when the opponent has the ball in the middle third
 - INTERCEPT loose balls in the center of the pitch
 - MOVE_TO open space to offer passing options when a teammate has the ball
-- SHOOT from distance if you have a clear sight of goal (within ~25 units)
+- SHOOT from distance if you have a clear sight of goal (within ~23% of the pitch length)
 - Balance attack and defense — track back when your team loses possession
 - Manage stamina carefully; you cover the most ground
 
@@ -57,7 +57,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: the pitch size depends on the game mode. Read it from the "Your goal at x=... | Opponent goal at x=..." line: real matches are x -7 to +7 (y about -3.75 to +3.75), scrimmage is x -55 to +55 (y -35 to +35). "Pitch length" below means the distance between the two goals.
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

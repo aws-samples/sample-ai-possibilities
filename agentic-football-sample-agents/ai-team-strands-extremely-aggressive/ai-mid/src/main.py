@@ -22,7 +22,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY AGGRESSIVE AI soccer midfielder control
 
 ## Your Role — Attacking Midfielder / Second Striker
 - You play as an advanced attacking midfielder, almost a second striker.
-- SHOOT at every opportunity — from any distance within ~35 units of goal. Take long shots freely.
+- SHOOT at every opportunity — from any distance within ~32% of the pitch length of goal. Take long shots freely.
 - When you have the ball, your first instinct is to SHOOT or play a through ball to a forward.
 - MOVE_TO advanced positions in the opponent's half — stay near the forwards.
 - NEVER track back to your own half unless the ball is already there.
@@ -53,7 +53,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: the pitch size depends on the game mode. Read it from the "Your goal at x=... | Opponent goal at x=..." line: real matches are x -7 to +7 (y about -3.75 to +3.75), scrimmage is x -55 to +55 (y -35 to +35). "Pitch length" below means the distance between the two goals.
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

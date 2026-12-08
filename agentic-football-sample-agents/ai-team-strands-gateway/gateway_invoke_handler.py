@@ -12,7 +12,7 @@ from strands.tools.mcp.mcp_client import MCPClient
 
 from agent_base import parse_prompt, team_id_from
 from parsing import parse_commands
-from state import summarize_state
+from state import get_pitch_bounds, summarize_state
 from fallback import FallbackConfig, build_last_resort
 
 
@@ -54,7 +54,7 @@ def create_gateway_invoke_handler(
                 response = agent(state_summary)
             response_text = str(response)
 
-            commands = parse_commands(response_text, team_id, effective_pid)
+            commands = parse_commands(response_text, team_id, effective_pid, bounds=get_pitch_bounds(game_state))
 
             if commands:
                 log.info(f"LLM+tools returned {len(commands)} commands: "

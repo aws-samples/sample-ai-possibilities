@@ -10,8 +10,18 @@ Deployed as a Lambda behind AgentCore Gateway.
 import json
 import math
 
-GOAL_HOME = {"x": -55, "y": 0}
-GOAL_AWAY = {"x": 55, "y": 0}
+# The game server uses two coordinate frames and sends no pitch size, so the
+# frame is inferred from the positions passed in (same rule as lib/state.py):
+# any |x| above 10 means the scrimmage frame (goal line x=55), otherwise the
+# real-match frame (goal line x=7).
+REAL_GOAL_X = 7.0
+SCRIMMAGE_GOAL_X = 55.0
+FRAME_DETECT_X = 10.0
+def _goal_line_x(points) -> float:
+    for p in points:
+        if abs(p.get("x", 0)) > FRAME_DETECT_X:
+            return SCRIMMAGE_GOAL_X
+    return REAL_GOAL_X
 
 
 def _distance(p1: dict, p2: dict) -> float:
@@ -27,7 +37,9 @@ def lambda_handler(event, context):
     team_side = body.get("team_side", "HOME")
     my_position = body["my_position"]
 
-    my_goal = GOAL_HOME if team_side == "HOME" else GOAL_AWAY
+    goal_x = _goal_line_x([o["position"] for o in opponents] + [ball, my_position])
+    scale = goal_x / SCRIMMAGE_GOAL_X  # thresholds below are written for the 55 frame
+    my_goal = {"x": -goal_x if team_side == "HOME" else goal_x, "y": 0}
 
     threats = []
     for opp in opponents:
@@ -37,10 +49,10 @@ def lambda_handler(event, context):
         dist_to_me = _distance(pos, my_position)
 
         # Threat score: closer to goal = more dangerous
-        goal_threat = max(0, 1.0 - (dist_to_goal / 80.0))
+        goal_threat = max(0, 1.0 - (dist_to_goal / (80.0 * scale)))
 
         # Ball proximity bonus
-        ball_bonus = 0.3 if dist_to_ball < 10 else (0.15 if dist_to_ball < 20 else 0)
+        ball_bonus = 0.3 if dist_to_ball < 10 * scale else (0.15 if dist_to_ball < 20 * scale else 0)
 
         # Has ball bonus
         has_ball = opp.get("player_id") == ball.get("possession_player_id")
@@ -66,6 +78,6 @@ def lambda_handler(event, context):
         "body": json.dumps({
             "threats": threats,
             "recommended_mark": top_threat,
-            "action": "MARK" if top_threat and top_threat["distance_to_me"] < 30 else "INTERCEPT",
+            "action": "MARK" if top_threat and top_threat["distance_to_me"] < 30 * scale else "INTERCEPT",
         }),
     }

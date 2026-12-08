@@ -1,0 +1,222 @@
+{
+ "gameState": {
+  "tick": 8403,
+  "gameTime": 50.360962,
+  "playMode": "RESETTING",
+  "score": {
+   "home": 2,
+   "away": 2
+  },
+  "ball": {
+   "position": {
+    "x": -0.1996064,
+    "y": 0.14291038,
+    "z": 0.4874592
+   },
+   "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "isFree": false,
+   "possessionAgentId": "agentId_4",
+   "rotation": {
+    "x": 331.63043,
+    "y": 254.28714,
+    "z": 89.42541
+   },
+   "angularVelocity": {
+    "x": 1.456158e-22,
+    "y": 6.7716837e-15,
+    "z": -1.2432483e-22
+   }
+  },
+  "players": [
+   {
+    "teamCode": "home",
+    "agentId": "agentId_0",
+    "position": {
+     "x": -5.5,
+     "y": 0
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "StayNearGoal",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "home",
+    "agentId": "agentId_1",
+    "position": {
+     "x": -3.8,
+     "y": 1.5
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "MarkNearestOpponent",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "home",
+    "agentId": "agentId_2",
+    "position": {
+     "x": -3.8,
+     "y": -1.5
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "CoverZone",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "home",
+    "agentId": "agentId_3",
+    "position": {
+     "x": -2.4,
+     "y": 0
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "InterceptBallCarrier",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "home",
+    "agentId": "agentId_4",
+    "position": {
+     "x": -1,
+     "y": 0
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "ChaseBall",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "away",
+    "agentId": "agentId_0",
+    "position": {
+     "x": 5.5,
+     "y": 0
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "StayNearGoal",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "away",
+    "agentId": "agentId_1",
+    "position": {
+     "x": 3.8,
+     "y": 1.5
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "MoveToTarget",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "away",
+    "agentId": "agentId_2",
+    "position": {
+     "x": 3.8,
+     "y": -1.5
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "FindOpenSpace",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "away",
+    "agentId": "agentId_3",
+    "position": {
+     "x": 2.4,
+     "y": 0
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 0,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "FindOpenSpace",
+    "speed": 0,
+    "isSprinting": false
+   },
+   {
+    "teamCode": "away",
+    "agentId": "agentId_4",
+    "position": {
+     "x": 0,
+     "y": 0.5
+    },
+    "velocity": {
+     "x": 0,
+     "y": 0
+    },
+    "orientation": 266.405,
+    "stamina": 1,
+    "currentAction": "IDLE",
+    "lastAction": "AdvanceToGoalWithBall",
+    "speed": 0,
+    "isSprinting": false
+   }
+  ],
+  "teamChat": []
+ },
+ "teamId": 0,
+ "myPlayers": [
+  3
+ ]
+}
