@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lerobot-dq"
+version = "0.1.0"
+description = "Audit robot episode recordings with TwelveLabs Pegasus on Amazon Bedrock"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT-0" }
+dependencies = [
+    "av==19.0.2",
+    "boto3>=1.40,<2",
+]
+
+[project.optional-dependencies]
+lerobot = ["pyarrow>=18"]
+infra = ["aws-cdk-lib==2.278.0", "pip>=24"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+lerobot-dq = "lerobot_dq.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lerobot_dq"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/lerobot_dq/analyzers.py" = ["E501"]  # the prompt is kept on its own lines
