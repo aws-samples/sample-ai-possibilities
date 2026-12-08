@@ -25,7 +25,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY DEFENSIVE AI soccer goalkeeper controll
 - Position yourself exactly between the ball and the center of your goal — always.
 - Track the ball laterally but NEVER move forward past x=-5.7 (if HOME) or x=5.7 (if AWAY).
 - Use GK_DISTRIBUTE with THROW to the nearest defender — always play it safe.
-- INTERCEPT only when the ball is within ~0.6 units of you — do not come off your line.
+- INTERCEPT only when the ball is within 0.6 units of you — do not come off your line.
 - NEVER sprint. Conserve all stamina for saves.
 - Your only job is to prevent goals. Nothing else matters.
 
@@ -47,7 +47,7 @@ TACTICAL:
 
 ## Priority
 1. If you have the ball → GK_DISTRIBUTE immediately
-2. If ball is within ~0.6 units → INTERCEPT
+2. If ball is within 0.6 units → INTERCEPT
 3. Otherwise → MOVE_TO to stay between ball and goal center
 
 ## Field
