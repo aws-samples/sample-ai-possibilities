@@ -6,8 +6,10 @@ are available during invocation.
 """
 
 import json
+import time
 from typing import Callable
 from strands import Agent
+from strands.hooks import BeforeInvocationEvent, BeforeModelCallEvent, BeforeToolCallEvent
 from strands.tools.mcp.mcp_client import MCPClient
 
 from agent_base import parse_prompt, team_id_from
@@ -28,6 +30,16 @@ def create_gateway_invoke_handler(
     """Register the @app.entrypoint handler with Gateway MCP context."""
     log = app.logger
     last_resort = build_last_resort(fallback_cfg, my_player_id)
+    max_turns = 3  # Strands has no `limits`; counted via hooks. Tools allowed on turn 1 only
+    turns = [0]
+    agent.hooks.add_callback(BeforeInvocationEvent, lambda e: turns.__setitem__(0, 0))
+    agent.hooks.add_callback(BeforeModelCallEvent, lambda e: turns.__setitem__(0, turns[0] + 1))
+    def guard_tool(event: BeforeToolCallEvent):
+        if turns[0] > 1:
+            event.cancel_tool = "Tool limit reached. Answer now with the JSON commands."
+        if turns[0] >= max_turns:
+            event.invocation_state["request_state"]["stop_event_loop"] = True
+    agent.hooks.add_callback(BeforeToolCallEvent, guard_tool)
 
     @app.entrypoint
     async def invoke(payload, context):
@@ -50,9 +62,12 @@ def create_gateway_invoke_handler(
             agent.messages.clear()  # each tick is independent; stops tool history piling up
 
             # Use MCP client context so Gateway tools are available
+            start = time.monotonic()
             with mcp_client:
                 response = agent(state_summary)
             response_text = str(response)
+            log.info(f"{position_label} invocation done: stop_reason={response.stop_reason} "
+                     f"elapsed={time.monotonic() - start:.2f}s tools={list(response.metrics.tool_metrics)}")
 
             commands = parse_commands(response_text, team_id, effective_pid)
 
