@@ -56,7 +56,7 @@ def test_fallback_opponent_near_goal():
     print(f"=== FALLBACK OPPONENT NEAR GOAL ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = None
-    state["players"][6]["position"] = {"x": -40, "y": 5}  # opp P1 near our goal
+    state["players"][6]["position"] = {"x": -6.0, "y": 1.5}  # opp P1 near our goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")

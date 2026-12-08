@@ -28,7 +28,7 @@ You have MEMORY of previous ticks. Use recalled history to:
 
 ## Your Role — Forward 2 (Right/Secondary Striker)
 - Your main job is to SCORE GOALS — be aggressive and attack-minded
-- SHOOT whenever you have the ball within shooting range (~25 units from goal)
+- SHOOT whenever you have the ball within shooting range (~3 units from goal)
 - Make runs toward the opponent's goal to get into scoring positions
 - MOVE_TO open space ahead of the ball to receive through passes
 - When a teammate has the ball, position yourself for a pass in the attacking third
@@ -58,7 +58,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: x roughly -7 to +7, y roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

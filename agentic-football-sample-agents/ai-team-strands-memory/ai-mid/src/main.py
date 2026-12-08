@@ -32,7 +32,7 @@ You have MEMORY of previous ticks. Use recalled history to:
 - PRESS_BALL when the opponent has the ball in the middle third
 - INTERCEPT loose balls in the center of the pitch
 - MOVE_TO open space to offer passing options when a teammate has the ball
-- SHOOT from distance if you have a clear sight of goal (within ~25 units)
+- SHOOT from distance if you have a clear sight of goal (within ~3 units)
 - Balance attack and defense — track back when your team loses possession
 - Manage stamina carefully; you cover the most ground
 
@@ -57,7 +57,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: x roughly -7 to +7, y roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

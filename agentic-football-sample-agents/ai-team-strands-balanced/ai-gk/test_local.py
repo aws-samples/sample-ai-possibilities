@@ -53,7 +53,7 @@ def test_parse():
     print("=== PARSE TESTS ===")
     tests = [
         ('[{"commandType":"GK_DISTRIBUTE","playerId":0,"parameters":{"target_player_id":1,"method":"THROW"},"duration":0}]', 1),
-        ('Here:\n[{"commandType":"MOVE_TO","playerId":0,"parameters":{"target_x":-49,"target_y":2,"sprint":false},"duration":0}]\nDone!', 1),
+        ('Here:\n[{"commandType":"MOVE_TO","playerId":0,"parameters":{"target_x":-6,"target_y":2,"sprint":false},"duration":0}]\nDone!', 1),
         ('{"commandType":"SET_STANCE","playerId":0,"parameters":{"stance":2},"duration":0}', 1),
         ("invalid json", 0),
         ('[]', 0),

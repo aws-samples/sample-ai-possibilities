@@ -10,6 +10,7 @@ from typing import Callable
 
 from state import (
     get_goal_positions,
+    normalize_game_state,
     get_possession_info,
     holder_is_me,
     dist,
@@ -33,15 +34,15 @@ class FallbackConfig:
     default_x_ref: str = "my_goal"
     """'my_goal' or 'opp_goal' — which goal x to multiply."""
     default_y: float | str = 0
-    """Fixed y, or 'track_ball' to follow ball y * 0.5 (clamped ±10)."""
+    """Fixed y, or 'track_ball' to follow ball y * 0.5 (clamped ±1.3)."""
 
     # Pressing
-    press_distance: float = 20.0
+    press_distance: float = 2.5
     press_intensity: float = 0.7
     press_duration: int = 3
 
     # Shoot threshold (distance to opp goal)
-    shoot_threshold: float = 25.0
+    shoot_threshold: float = 3.0
     shoot_aim: str = "TR"
     shoot_power: float = 0.9
 
@@ -88,7 +89,7 @@ DEF_CONFIG = FallbackConfig(
     possession_action="PASS",
     pass_exclude_ids=[0],  # don't pass back to GK
     default_x_factor=0.6, default_x_ref="my_goal", default_y=0,
-    mark_threshold=30.0, mark_tightness="TIGHT",
+    mark_threshold=3.8, mark_tightness="TIGHT",
     default_stance=2,
     last_resort_command_type="SET_STANCE", last_resort_params={"stance": 2},
 )
@@ -96,8 +97,8 @@ DEF_CONFIG = FallbackConfig(
 MID_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_PASS",
     default_x_factor=0.5, default_x_ref="ball_x", default_y="track_ball_30",
-    press_distance=20.0, press_intensity=0.6,
-    shoot_threshold=25.0, shoot_aim="TR", shoot_power=0.8,
+    press_distance=2.5, press_intensity=0.6,
+    shoot_threshold=3.0, shoot_aim="TR", shoot_power=0.8,
     default_stance=0,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.5},
     last_resort_duration=3,
@@ -105,10 +106,10 @@ MID_CONFIG = FallbackConfig(
 
 FWD1_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_ADVANCE",
-    advance_x_factor=0.6, advance_y=-8, advance_sprint=True,
-    support_x_factor=0.5, support_y=-10, support_sprint=True,
-    default_x_factor=0.4, default_x_ref="opp_goal", default_y=-8,
-    press_distance=20.0, press_intensity=0.7,
+    advance_x_factor=0.6, advance_y=-1.0, advance_sprint=True,
+    support_x_factor=0.5, support_y=-1.3, support_sprint=True,
+    default_x_factor=0.4, default_x_ref="opp_goal", default_y=-1.0,
+    press_distance=2.5, press_intensity=0.7,
     shoot_aim="TR", shoot_power=0.9,
     default_stance=1,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.6},
@@ -117,10 +118,10 @@ FWD1_CONFIG = FallbackConfig(
 
 FWD2_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_ADVANCE",
-    advance_x_factor=0.6, advance_y=8, advance_sprint=True,
-    support_x_factor=0.5, support_y=10, support_sprint=True,
-    default_x_factor=0.4, default_x_ref="opp_goal", default_y=8,
-    press_distance=20.0, press_intensity=0.7,
+    advance_x_factor=0.6, advance_y=1.0, advance_sprint=True,
+    support_x_factor=0.5, support_y=1.3, support_sprint=True,
+    default_x_factor=0.4, default_x_ref="opp_goal", default_y=1.0,
+    press_distance=2.5, press_intensity=0.7,
     shoot_aim="BL", shoot_power=0.9,
     default_stance=1,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.6},
@@ -149,6 +150,7 @@ def build_fallback(cfg: FallbackConfig) -> Callable[[dict, int, int], list[dict]
     """Return a fallback_commands(game_state, team_id, my_player_id) function."""
 
     def fallback_commands(game_state: dict, team_id: int, my_player_id: int) -> list[dict]:
+        game_state = normalize_game_state(game_state)
         ball = game_state.get("ball", {})
         ball_pos = ball.get("position", {"x": 0, "y": 0})
         players = game_state.get("players", [])
@@ -266,7 +268,7 @@ def _default_pos(cfg, my_goal_x, opp_goal_x, ball_pos):
         tx = 0
 
     if cfg.default_y == "track_ball":
-        ty = max(-10, min(10, ball_pos.get("y", 0) * 0.5))
+        ty = max(-1.3, min(1.3, ball_pos.get("y", 0) * 0.5))
     elif cfg.default_y == "track_ball_30":
         ty = ball_pos.get("y", 0) * 0.3
     else:

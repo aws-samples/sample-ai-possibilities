@@ -113,9 +113,9 @@ def _tag_commands(commands: list, team_id: int, my_player_id: int) -> list[dict]
             if cmd["commandType"] == "MOVE_TO":
                 params = cmd.get("parameters", {})
                 if isinstance(params.get("target_x"), (int, float)):
-                    params["target_x"] = _clamp(params["target_x"], -55, 55)
+                    params["target_x"] = _clamp(params["target_x"], -7, 7)
                 if isinstance(params.get("target_y"), (int, float)):
-                    params["target_y"] = _clamp(params["target_y"], -35, 35)
+                    params["target_y"] = _clamp(params["target_y"], -3.7, 3.7)
             # Ensure PASS/MARK/FOLLOW_PLAYER/GK_DISTRIBUTE/SLIDE_TACKLE have target_player_id
             # NOTE: the SLIDE_TACKLE default of -1 is not a valid per-team
             # index, and the MARK/FOLLOW_PLAYER default of 0 is the opposing

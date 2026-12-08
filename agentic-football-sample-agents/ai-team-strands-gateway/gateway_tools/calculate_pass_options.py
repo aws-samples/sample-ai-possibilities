@@ -17,7 +17,7 @@ def _distance(p1: dict, p2: dict) -> float:
 def _interception_risk(passer: dict, receiver: dict, opponents: list[dict]) -> float:
     """Estimate interception probability (0-1) based on opponents near the pass lane."""
     pass_dist = _distance(passer, receiver)
-    if pass_dist < 1:
+    if pass_dist < 0.15:
         return 0.0
 
     dx = receiver["x"] - passer["x"]
@@ -33,8 +33,8 @@ def _interception_risk(passer: dict, receiver: dict, opponents: list[dict]) -> f
         closest_y = passer["y"] + t * dy
         dist_to_lane = math.sqrt((opp["x"] - closest_x) ** 2 + (opp["y"] - closest_y) ** 2)
 
-        if dist_to_lane < 8:
-            risk = max(risk, 1.0 - (dist_to_lane / 8.0))
+        if dist_to_lane < 1.0:
+            risk = max(risk, 1.0 - (dist_to_lane / 1.0))
 
     return min(risk, 0.95)
 
@@ -51,14 +51,14 @@ def lambda_handler(event, context):
     for tm in teammates:
         dist = round(_distance(passer_pos, tm["position"]), 1)
         risk = _interception_risk(passer_pos, tm["position"], [o["position"] for o in opponents])
-        success = round(max(0.05, 1.0 - risk - (dist / 120.0)), 2)
+        success = round(max(0.05, 1.0 - risk - (dist / 15.0)), 2)
 
         options.append({
             "player_id": tm["player_id"],
             "distance": dist,
             "interception_risk": round(risk, 2),
             "success_probability": success,
-            "recommended_type": "GROUND" if dist < 20 else ("THROUGH" if success > 0.5 else "AERIAL"),
+            "recommended_type": "GROUND" if dist < 2.5 else ("THROUGH" if success > 0.5 else "AERIAL"),
         })
 
     options.sort(key=lambda x: x["success_probability"], reverse=True)

@@ -25,7 +25,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY AGGRESSIVE AI soccer goalkeeper control
 - When your team has the ball, MOVE_TO the halfway line or beyond to act as an extra attacker.
 - When you have the ball near your own goal (defensive third), use GK_DISTRIBUTE with KICK to launch it forward to a teammate.
 - When you have the ball in midfield or beyond, PASS aggressively to forwards or SHOOT.
-- SHOOT if you find yourself within ~35 units of the opponent's goal — you are a scoring threat.
+- SHOOT if you find yourself within ~4.5 units of the opponent's goal — you are a scoring threat.
 - Only retreat to your goal line when the ball is in your defensive third AND an opponent has it.
 - Use INTERCEPT aggressively — come off your line early and often.
 - Sprint freely — attack is more important than stamina conservation.
@@ -57,7 +57,7 @@ TACTICAL:
 4. Otherwise → MOVE_TO to push up and support attack
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: x roughly -7 to +7, y roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

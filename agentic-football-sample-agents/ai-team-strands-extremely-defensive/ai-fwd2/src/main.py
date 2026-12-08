@@ -27,7 +27,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY DEFENSIVE AI soccer forward controlling
 - MARK the opponent's defender or midfielder — deny them space.
 - PRESS_BALL when an opponent has the ball near the halfway line.
 - INTERCEPT loose balls in the center of the pitch.
-- Only SHOOT if the ball falls to you inside the opponent's box (~15 units from goal). Otherwise pass back.
+- Only SHOOT if the ball falls to you inside the opponent's box (~2 units from goal). Otherwise pass back.
 - When you have the ball, PASS backwards to the midfielder or defender immediately.
 - Conserve stamina — walk into position, only sprint for defensive emergencies.
 - SET_STANCE to Defend (2) always.
@@ -54,7 +54,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides
 
 ## Field
-- x: -55 to +55, y: -35 to +35
+- x: -7 to +7, y: -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks +x
 - Team 1 (AWAY) defends +x, attacks -x
 

@@ -8,8 +8,17 @@ possession by index alone makes two players believe they hold the same ball.
 """
 
 import copy
+import re
 
-from state import get_possession_info, holder_is_me, summarize_state
+from fallback import FWD1_CONFIG, build_fallback
+from parsing import parse_commands
+from state import (
+    get_goal_positions,
+    normalize_game_state,
+    get_possession_info,
+    holder_is_me,
+    summarize_state,
+)
 from test_helpers import GAME_STATE
 
 HOME, AWAY = 0, 1
@@ -99,6 +108,128 @@ def test_team_code_case_is_tolerated():
         assert ">>> YOUR PLAYER" in out, f"own player missing with {transform.__name__} teamCode"
         assert "hasBall=False" in out
     print("=== TEAMCODE: upper/title case tolerated ===")
+
+
+# ---------------------------------------------------------------------------
+# Real pitch: x -7..+7, y -3.7..+3.7, goals at x=-7 and x=+7
+# ---------------------------------------------------------------------------
+
+def _real_state():
+    return copy.deepcopy(GAME_STATE)
+
+
+def _line_values(out, prefix):
+    return [float(v) for v in re.findall(prefix + r"=([-\d.]+)", out)]
+
+
+def test_pitch_constants():
+    assert get_goal_positions(HOME) == (-7.0, 7.0)
+    assert get_goal_positions(AWAY) == (7.0, -7.0)
+    print("=== PITCH: goals at x=+-7, team 0 defends -7, team 1 defends +7 ===")
+
+
+def test_real_pitch_distances_match_positions():
+    gs = _real_state()
+    for team, pid, label in ((HOME, 3, "FWD1"), (AWAY, 3, "FWD1"), (HOME, 2, "MID")):
+        out = summarize_state(gs, team, pid, label)
+        my_goal, opp_goal = get_goal_positions(team)
+        assert f"Your goal at x={my_goal:.0f} | Opponent goal at x={opp_goal:.0f}" in out
+        me = next(p for p in gs["players"] if p["agentId"] == f"agentId_{pid}"
+                  and p["teamCode"] == ("home" if team == HOME else "away"))
+        mine = re.search(r">>> YOUR PLAYER.*distOppGoal=([-\d.]+)", out)
+        assert abs(float(mine.group(1)) - abs(me["position"]["x"] - opp_goal)) < 0.06
+        # every distance printed is on the +-7 scale, so none can exceed the pitch length
+        assert all(v <= 14.5 for v in _line_values(out, "distToMyGoal") + _line_values(out, "distOppGoal"))
+        for p in gs["players"]:
+            if p["teamCode"] != ("home" if team == HOME else "away"):
+                pid_o = int(p["agentId"].split("_")[1])
+                want = abs(p["position"]["x"] - my_goal)
+                line = next(l for l in out.splitlines() if l.startswith(f"  P{pid_o}:"))
+                assert abs(float(re.search(r"distToMyGoal=([-\d.]+)", line).group(1)) - want) < 0.06
+    print("=== REAL PITCH: distOppGoal / distToMyGoal consistent with positions ===")
+
+
+def test_player_near_goal_distance():
+    gs = copy.deepcopy(_real_state())
+    me = next(p for p in gs["players"] if p["teamCode"] == "home" and p["agentId"] == "agentId_3")
+    me["position"]["x"] = -2.0  # 9 from the opponent goal at x=7, not ~57
+    out = summarize_state(gs, HOME, 3, "FWD1")
+    assert "distOppGoal=9.0" in out, out
+    gs2 = copy.deepcopy(gs)
+    me2 = next(p for p in gs2["players"] if p["teamCode"] == "away" and p["agentId"] == "agentId_3")
+    me2["position"]["x"] = -5.0  # AWAY attacks -x
+    assert "distOppGoal=2.0" in summarize_state(gs2, AWAY, 3, "FWD1")
+    print("=== PITCH: forward at x=-2 is 9.0 from goal; away at x=-5 is 2.0 ===")
+
+
+def test_ball_lateral_taken_from_z():
+    gs = _real_state()
+    ball = gs["ball"]["position"]
+    assert ball["z"] != ball["y"]  # y is height, z is lateral
+    norm = normalize_game_state(gs)
+    assert norm["ball"]["position"]["y"] == ball["z"]
+    assert norm["ball"]["position"]["height"] == ball["y"]
+    assert "z" not in norm["ball"]["position"]
+    assert gs["ball"]["position"]["z"] == ball["z"]  # input not mutated
+    assert normalize_game_state(norm) == norm  # idempotent
+    out = summarize_state(gs, HOME, 3, "FWD1")
+    assert f"Ball: ({ball['x']:.1f}, {ball['z']:.1f})" in out, out
+    print("=== BALL: lateral read from position.z, height kept apart ===")
+
+
+def test_ball_velocity_lateral_taken_from_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["velocity"] = {"x": 1.0, "y": 0.2, "z": -0.5}
+    vel = normalize_game_state(gs)["ball"]["velocity"]
+    assert vel["x"] == 1.0 and vel["y"] == -0.5 and "z" not in vel
+    print("=== BALL: velocity lateral read from z ===")
+
+
+def test_ball_falls_back_to_y_without_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["position"] = {"x": 1.0, "y": 2.5}
+    gs["ball"]["velocity"] = {"x": 0.0, "y": 1.5}
+    norm = normalize_game_state(gs)
+    assert norm["ball"]["position"] == {"x": 1.0, "y": 2.5}
+    assert norm["ball"]["velocity"] == {"x": 0.0, "y": 1.5}
+    assert "Ball: (1.0, 2.5)" in summarize_state(gs, HOME, 3, "FWD1")
+    assert normalize_game_state({}) == {} and normalize_game_state(None) == {}
+    print("=== BALL: no z, y is taken as lateral ===")
+
+
+def test_fallback_uses_real_pitch_units():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["possessionAgentId"] = "agentId_3"
+    gs["ball"]["isFree"] = False
+    fb = build_fallback(FWD1_CONFIG)
+    me = next(p for p in gs["players"] if p["teamCode"] == "home" and p["agentId"] == "agentId_3")
+    me["position"]["x"] = -2.0  # 9 from goal: too far to shoot, advances
+    cmd = fb(gs, HOME, 3)[0]
+    assert cmd["commandType"] == "MOVE_TO"
+    assert abs(cmd["parameters"]["target_x"]) <= 7.0 and abs(cmd["parameters"]["target_y"]) <= 3.7
+    me["position"]["x"] = 5.0  # 2.0 from goal, inside the 3.0 shoot range
+    assert fb(gs, HOME, 3)[0]["commandType"] == "SHOOT"
+    print("=== FALLBACK: thresholds and targets are in real-pitch units ===")
+
+
+def test_fallback_tracks_ball_lateral_from_z():
+    gs = copy.deepcopy(_real_state())
+    gs["ball"]["isFree"] = True
+    gs["ball"].pop("possessionAgentId", None)
+    gs["ball"]["position"] = {"x": 0.0, "y": 0.16, "z": 2.0}  # lateral 2.0, height 0.16
+    from fallback import GK_CONFIG
+    cmd = build_fallback(GK_CONFIG)(gs, HOME, 0)[0]
+    assert cmd["commandType"] == "MOVE_TO"
+    assert abs(cmd["parameters"]["target_y"] - 1.0) < 1e-9  # 2.0 * 0.5, not 0.16 * 0.5
+    print("=== FALLBACK: GK tracks ball lateral from z ===")
+
+
+def test_parse_commands_clamps_to_real_pitch():
+    text = '[{"commandType":"MOVE_TO","parameters":{"target_x":40,"target_y":-30}}]'
+    assert parse_commands(text, HOME, 1)[0]["parameters"] == {"target_x": 7.0, "target_y": -3.7}
+    text = '[{"commandType":"MOVE_TO","parameters":{"target_x":-9,"target_y":3}}]'
+    assert parse_commands(text, HOME, 1)[0]["parameters"] == {"target_x": -7.0, "target_y": 3}
+    print("=== PARSING: MOVE_TO clamped to x +-7, y +-3.7 ===")
 
 
 if __name__ == "__main__":

@@ -93,8 +93,34 @@ def _possession_idx(ball: dict):
 def get_goal_positions(team_id: int) -> tuple[float, float]:
     """Return (my_goal_x, opp_goal_x) based on team."""
     if team_id == 0:
-        return -55.0, 55.0
-    return 55.0, -55.0
+        return -7.0, 7.0
+    return 7.0, -7.0
+
+
+def normalize_game_state(game_state: dict | None) -> dict:
+    """Return a copy of game_state whose ball uses the same axes as players.
+
+    The tick payload gives players position {x, y} with y = lateral, but gives
+    the ball position {x, y, z} with y = height (about 0.16 when resting) and
+    z = lateral. Read as-is the ball always looks to be on the centre line.
+    Here the ball's lateral coordinate (position.z, or position.y when z is
+    absent) becomes ``y``, and the height moves to ``height``; ``z`` is
+    dropped. The same is done for ball velocity. Applying it twice is safe.
+    """
+    if not isinstance(game_state, dict) or not isinstance(game_state.get("ball"), dict):
+        return game_state if isinstance(game_state, dict) else {}
+    ball = dict(game_state["ball"])
+    for key in ("position", "velocity"):
+        vec = ball.get(key)
+        if not isinstance(vec, dict):
+            continue
+        out = {k: v for k, v in vec.items() if k != "z"}
+        if "z" in vec:
+            out["y"] = vec["z"]
+            if "y" in vec:
+                out["height"] = vec["y"]
+        ball[key] = out
+    return {**game_state, "ball": ball}
 
 
 def get_possession_info(ball: dict, players: list, team_id: int) -> tuple:
@@ -152,6 +178,7 @@ def summarize_state(
     position_label: str,
 ) -> str:
     """Build a concise text summary of the game state for a single-player agent."""
+    game_state = normalize_game_state(game_state)
     ball = game_state.get("ball", {})
     ball_pos = ball.get("position", {"x": 0, "y": 0})
     score = game_state.get("score", {})

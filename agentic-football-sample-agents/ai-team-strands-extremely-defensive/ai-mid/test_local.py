@@ -42,7 +42,7 @@ def test_fallback_with_ball_near_goal():
     print(f"=== FALLBACK WITH BALL NEAR GOAL ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][2]["position"] = {"x": 40, "y": -5}  # MID near opp goal
+    state["players"][2]["position"] = {"x": 5.0, "y": -1.5}  # MID near opp goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
@@ -56,7 +56,7 @@ def test_fallback_with_ball_far():
     print(f"=== FALLBACK WITH BALL FAR ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][2]["position"] = {"x": 0, "y": -5}
+    state["players"][2]["position"] = {"x": 0, "y": -1.5}
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")

@@ -22,7 +22,7 @@ SYSTEM_PROMPT = f"""You are an EXTREMELY AGGRESSIVE AI soccer forward controllin
 
 ## Your Role — Pure Goal Scorer
 - You exist ONLY to score goals. Every decision should lead to a shot on goal.
-- SHOOT at every possible opportunity — from any distance within ~40 units. Take speculative shots.
+- SHOOT at every possible opportunity — from any distance within ~5 units. Take speculative shots.
 - When you have the ball, SHOOT first. Only pass if completely blocked.
 - MOVE_TO the opponent's penalty area constantly — camp near the goal.
 - Make aggressive runs behind the defense — sprint toward the goal at every opportunity.
@@ -54,7 +54,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: x roughly -7 to +7, y roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

@@ -52,7 +52,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides
 
 ## Field
-- x: -55 to +55, y: -35 to +35
+- x: -7 to +7, y: -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks +x
 - Team 1 (AWAY) defends +x, attacks -x
 

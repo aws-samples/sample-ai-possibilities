@@ -220,7 +220,7 @@ safety net, not a substitute for asking clearly for JSON.
 
 ## Field Coordinates
 
-- x: roughly -55 to +55
-- y: roughly -35 to +35
+- x: roughly -7 to +7
+- y: roughly -3.7 to +3.7
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x

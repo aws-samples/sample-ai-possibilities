@@ -10,9 +10,9 @@ import json
 import math
 
 # Goal center positions
-GOAL_HOME = {"x": -55, "y": 0}  # HOME team's goal
-GOAL_AWAY = {"x": 55, "y": 0}   # AWAY team's goal
-GOAL_HALF_WIDTH = 5.0  # approximate half-width of goal
+GOAL_HOME = {"x": -7, "y": 0}  # HOME team's goal
+GOAL_AWAY = {"x": 7, "y": 0}   # AWAY team's goal
+GOAL_HALF_WIDTH = 0.9  # approximate half-width of goal
 
 
 def _distance(p1: dict, p2: dict) -> float:
@@ -40,21 +40,21 @@ def lambda_handler(event, context):
     angle_factor = min(1.0, angle_to_goal / 0.15)
 
     # Distance factor: closer = better
-    distance_factor = max(0.0, 1.0 - (dist_to_goal / 55.0))
+    distance_factor = max(0.0, 1.0 - (dist_to_goal / 7.0))
 
     # GK positioning factor: GK off-center = better chance
     gk_offset = abs(gk_pos["y"])
-    gk_factor = min(1.0, gk_offset / 8.0) * 0.3
+    gk_factor = min(1.0, gk_offset / 1.0) * 0.3
 
     # GK distance factor: GK far from goal = better
-    gk_dist_factor = min(1.0, dist_gk_to_goal / 15.0) * 0.2
+    gk_dist_factor = min(1.0, dist_gk_to_goal / 2.0) * 0.2
 
     # Blocker penalty
     blocker_penalty = 0.0
     for b in blockers:
         b_dist = _distance(shooter, b)
-        if b_dist < 10:
-            blocker_penalty += (10 - b_dist) / 10.0 * 0.15
+        if b_dist < 1.3:
+            blocker_penalty += (1.3 - b_dist) / 1.3 * 0.15
     blocker_penalty = min(blocker_penalty, 0.4)
 
     probability = round(
@@ -64,14 +64,14 @@ def lambda_handler(event, context):
     )
 
     # Recommend aim location based on GK position
-    if gk_pos["y"] > 1:
+    if gk_pos["y"] > 0.15:
         aim = "BL" if shooter["y"] > 0 else "BR"
-    elif gk_pos["y"] < -1:
+    elif gk_pos["y"] < -0.15:
         aim = "TL" if shooter["y"] > 0 else "TR"
     else:
         aim = "TR" if shooter["y"] <= 0 else "TL"
 
-    recommended_power = round(min(1.0, 0.6 + (dist_to_goal / 80.0)), 2)
+    recommended_power = round(min(1.0, 0.6 + (dist_to_goal / 10.0)), 2)
 
     return {
         "statusCode": 200,
