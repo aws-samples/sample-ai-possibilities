@@ -3,7 +3,6 @@
 import re
 
 from json_tolerant import parse_json_tolerant
-from state import GOAL_X, PITCH_HALF_WIDTH
 
 VALID_COMMANDS = {
     "MOVE_TO", "PASS", "SHOOT", "SLIDE_TACKLE", "PRESS_BALL", "INTERCEPT", "MARK",
@@ -11,7 +10,7 @@ VALID_COMMANDS = {
 }
 
 
-def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None, bounds=(GOAL_X, PITCH_HALF_WIDTH)) -> list[dict]:
+def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None) -> list[dict]:
     """Extract commands from LLM response, forcing the given player ID on all commands.
 
     A model that writes Python-flavoured JSON (``True`` instead of ``true``, a trailing
@@ -24,13 +23,13 @@ def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None
         parsed = _loads(candidate, on_recovered)
         if not isinstance(parsed, list):
             continue
-        commands = _tag_commands(parsed, team_id, my_player_id, bounds)
+        commands = _tag_commands(parsed, team_id, my_player_id)
         if commands:
             return commands
 
     parsed = _loads(text, on_recovered)
     if isinstance(parsed, list):
-        return _tag_commands(parsed, team_id, my_player_id, bounds)
+        return _tag_commands(parsed, team_id, my_player_id)
     if isinstance(parsed, dict) and "commandType" in parsed:
         parsed["teamId"] = team_id
         parsed["playerId"] = my_player_id
@@ -95,7 +94,7 @@ def _clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
 
-def _tag_commands(commands: list, team_id: int, my_player_id: int, bounds=(GOAL_X, PITCH_HALF_WIDTH)) -> list[dict]:
+def _tag_commands(commands: list, team_id: int, my_player_id: int) -> list[dict]:
     """Add teamId and playerId to each command, filtering to valid ones."""
     result = []
     for cmd in commands:
@@ -114,9 +113,9 @@ def _tag_commands(commands: list, team_id: int, my_player_id: int, bounds=(GOAL_
             if cmd["commandType"] == "MOVE_TO":
                 params = cmd.get("parameters", {})
                 if isinstance(params.get("target_x"), (int, float)):
-                    params["target_x"] = _clamp(params["target_x"], -bounds[0], bounds[0])
+                    params["target_x"] = _clamp(params["target_x"], -7, 7)
                 if isinstance(params.get("target_y"), (int, float)):
-                    params["target_y"] = _clamp(params["target_y"], -bounds[1], bounds[1])
+                    params["target_y"] = _clamp(params["target_y"], -3.7, 3.7)
             # Ensure PASS/MARK/FOLLOW_PLAYER/GK_DISTRIBUTE/SLIDE_TACKLE have target_player_id
             # NOTE: the SLIDE_TACKLE default of -1 is not a valid per-team
             # index, and the MARK/FOLLOW_PLAYER default of 0 is the opposing

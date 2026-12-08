@@ -15,8 +15,6 @@ import re
 from fallback import FWD1_CONFIG, build_fallback
 from parsing import parse_commands
 from state import (
-    GOAL_X,
-    PITCH_HALF_WIDTH,
     get_goal_positions,
     normalize_game_state,
     get_possession_info,
@@ -130,7 +128,6 @@ def _line_values(out, prefix):
 
 
 def test_pitch_constants():
-    assert GOAL_X == 7.0 and PITCH_HALF_WIDTH == 3.7
     assert get_goal_positions(HOME) == (-7.0, 7.0)
     assert get_goal_positions(AWAY) == (7.0, -7.0)
     print("=== PITCH: goals at x=+-7, team 0 defends -7, team 1 defends +7 ===")

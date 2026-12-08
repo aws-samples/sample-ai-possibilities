@@ -90,26 +90,11 @@ def _possession_idx(ball: dict):
     return ball.get("possessionPlayerId")
 
 
-# ---------------------------------------------------------------------------
-# Pitch
-#
-# One fixed pitch, measured over 1,376 recorded real matches: players stay
-# within x -6.6..+6.6 and y -3.6..+3.7, the ball within x -7.2..+7.2 and
-# y -3.9..+3.9. Goals sit at x = -7 and x = +7 (the ball is at |x| 6.65..7.23
-# when a goal is scored) with the mouth spanning y -0.9..+0.9.
-# ---------------------------------------------------------------------------
-GOAL_X = 7.0
-PITCH_HALF_LENGTH = GOAL_X
-PITCH_LENGTH = 2 * GOAL_X  # 14
-PITCH_HALF_WIDTH = 3.7
-GOAL_HALF_WIDTH = 0.9
-
-
 def get_goal_positions(team_id: int) -> tuple[float, float]:
-    """Return (my_goal_x, opp_goal_x): team 0 defends x=-7, team 1 defends x=+7."""
+    """Return (my_goal_x, opp_goal_x) based on team."""
     if team_id == 0:
-        return -GOAL_X, GOAL_X
-    return GOAL_X, -GOAL_X
+        return -7.0, 7.0
+    return 7.0, -7.0
 
 
 def normalize_game_state(game_state: dict | None) -> dict:

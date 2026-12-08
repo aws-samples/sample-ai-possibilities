@@ -147,11 +147,7 @@ def build_last_resort(cfg: FallbackConfig, player_id: int) -> dict:
 
 
 def build_fallback(cfg: FallbackConfig) -> Callable[[dict, int, int], list[dict]]:
-    """Return a fallback_commands(game_state, team_id, my_player_id) function.
-
-    FallbackConfig distances and lateral offsets are in pitch units (x -7..+7,
-    y -3.7..+3.7).
-    """
+    """Return a fallback_commands(game_state, team_id, my_player_id) function."""
 
     def fallback_commands(game_state: dict, team_id: int, my_player_id: int) -> list[dict]:
         game_state = normalize_game_state(game_state)
@@ -272,8 +268,7 @@ def _default_pos(cfg, my_goal_x, opp_goal_x, ball_pos):
         tx = 0
 
     if cfg.default_y == "track_ball":
-        limit = 1.3
-        ty = max(-limit, min(limit, ball_pos.get("y", 0) * 0.5))
+        ty = max(-1.3, min(1.3, ball_pos.get("y", 0) * 0.5))
     elif cfg.default_y == "track_ball_30":
         ty = ball_pos.get("y", 0) * 0.3
     else:
