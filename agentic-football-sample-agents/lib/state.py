@@ -48,20 +48,9 @@ def _ball_is_free(ball: dict):
 def _resolve_holder(ball: dict, players: list):
     """Return the player dict holding the ball, or None.
 
-    agentId is not unique across teams — the same agentId_N appears once per
-    team — so an id match alone cannot always identify the player. When the
-    id is ambiguous we keep the long-standing behaviour of taking the first
-    match in players[], rather than guessing: a positional tie-break on
-    distance to the ball looks appealing but picks the wrong team whenever
-    possession has just changed and the ball has not yet caught up.
-
-    Ambiguity is therefore no worse than before. What changes is that the
-    team is now checked against the resolved holder (see holder_is_me), so a
-    player can no longer act on a ball the opposing player of the same index
-    is carrying.
-
-    TODO: drop the ambiguity entirely once the server exposes a globally
-    unique player id, or sends a team discriminator alongside possession.
+    agentId is not unique across teams: the same agentId_N appears once per
+    team. When the id is ambiguous, prefer players with a with-ball action,
+    then the one nearest the ball (ball z is lateral; fall back to y).
     """
     holder_agent = ball.get("possessionAgentId")
     if isinstance(holder_agent, str):
@@ -75,6 +64,13 @@ def _resolve_holder(ball: dict, players: list):
         if team is not None:
             matches = [p for p in matches if p.get("teamId") == team]
 
+    pos = ball.get("position")
+    if len(matches) > 1 and isinstance(pos, dict) and "x" in pos:
+        with_ball = [p for p in matches if p.get("lastAction") == "AdvanceToGoalWithBall"
+                     or p.get("currentAction") in ("DRIBBLING", "SHOOTING")]
+        by = pos.get("z", pos.get("y", 0))
+        matches = sorted(with_ball or matches, key=lambda p: math.hypot(
+            p["position"]["x"] - pos["x"], p["position"]["y"] - by))
     return matches[0] if matches else None
 
 
