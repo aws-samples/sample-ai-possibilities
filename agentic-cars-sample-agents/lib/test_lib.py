@@ -11,6 +11,7 @@ import arena
 import fallback
 import json_tolerant
 import parsing
+from model_tuning import request_fields
 from prompt import system_prompt_for
 from state import summarize_state
 
@@ -141,6 +142,13 @@ def test_system_prompt_carries_arena_role_and_variant():
 def test_arena_thirds_flip_with_the_attacking_end():
     assert arena.third(30, 1) == "attacking third" and arena.third(30, -1) == "defensive third"
     assert arena.side(20) == "right" and arena.side(-20) == "left" and arena.side(0) == "centre"
+
+
+def test_only_the_models_that_think_first_get_a_request_setting():
+    assert request_fields("us.moonshotai.kimi-k3.1") == {"additional_request_fields": {"reasoning_effort": "low"}}
+    assert request_fields("us.xai.grok-4.7") == {"additional_request_fields": {"reasoning": {"effort": "low"}}}
+    for model in ("us.amazon.nova-micro-v1:0", "us.amazon.nova-2-lite-v1:0", "us.amazon.ergo-1.0", "", None):
+        assert request_fields(model) == {}
 
 
 if __name__ == "__main__":

@@ -135,8 +135,16 @@ unknown commands and keeps the first moment command, so a slightly off reply sti
 Edit `car-<role>/src/main.py`:
 
 1. `ROLE` and `TEAM_VARIANT` pick the role notes and the fallback posture from the shared library.
-2. `MODEL_ID` picks the Bedrock model. The platform allows the Amazon Nova family and the Anthropic Claude
-   models listed on the squad page; both the ids shown there and cross-region inference profile ids work.
+2. `MODEL_ID` picks the Bedrock model. The samples use Amazon Nova (about 1 s a turn). These also work:
+
+   | Model | Model id | Typical turn |
+   |---|---|---|
+   | Amazon Ergo 1.0 | `us.amazon.ergo-1.0` | 2 to 3 s |
+   | Kimi K3.1 | `us.moonshotai.kimi-k3.1` | about 1.5 s |
+   | Grok 4.7 | `us.xai.grok-4.7` | 5 s or more |
+
+   Kimi and Grok think before they answer. `lib/model_tuning.py` asks them for low effort, which is
+   what keeps a turn this short; it is applied for you. Ergo's thinking level is fixed.
 3. `EXTRA_INSTRUCTIONS` is your tactics. Keep the base prompt from `system_prompt_for()`: it carries the
    arena and the output contract the parser expects.
 

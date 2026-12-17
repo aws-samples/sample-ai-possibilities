@@ -15,6 +15,7 @@ flow.
 import os
 from strands import Agent
 from strands.models import BedrockModel
+from model_tuning import request_fields
 from bedrock_agentcore.memory.integrations.strands.session_manager import AgentCoreMemorySessionManager
 from bedrock_agentcore.memory.integrations.strands.config import AgentCoreMemoryConfig
 
@@ -56,7 +57,7 @@ def create_memory_agent(
         region_name=os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION"),
     )
 
-    model = BedrockModel(model_id=model_id)
+    model = BedrockModel(model_id=model_id, **request_fields(model_id))
     return Agent(
         model=model,
         system_prompt=system_prompt,

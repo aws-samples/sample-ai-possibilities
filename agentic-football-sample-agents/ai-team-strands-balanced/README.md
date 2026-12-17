@@ -176,6 +176,19 @@ With it on, when the match role differs from the agent's own, the game-state sum
 model names the match role and how to play it, and the rule-based fallback plays that role too.
 When the two agree, or the turn has no role, nothing changes.
 
+### Choosing a model
+
+The samples use Amazon Nova (about 1 s a turn). Set `model_id` in `create_agent(...)` to try another:
+
+| Model | Model id | Typical turn |
+|---|---|---|
+| Amazon Ergo 1.0 | `us.amazon.ergo-1.0` | 2 to 3 s |
+| Kimi K3.1 | `us.moonshotai.kimi-k3.1` | about 1.5 s |
+| Grok 4.7 | `us.xai.grok-4.7` | 2 to 3 s, at times much longer |
+
+Kimi and Grok think before they answer. `lib/model_tuning.py` asks them for low effort, which is
+what keeps a turn this short; it is applied for you. Ergo's thinking level is fixed.
+
 ## Available Commands
 
 Commands are what the LLM returns to control the player each tick.

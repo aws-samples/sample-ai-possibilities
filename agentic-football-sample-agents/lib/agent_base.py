@@ -8,11 +8,12 @@ from strands.models import BedrockModel
 from parsing import parse_commands
 from state import role_for_match, summarize_state
 from fallback import FallbackConfig, build_fallback, build_last_resort, config_for_role
+from model_tuning import request_fields
 
 
 def create_agent(system_prompt: str, model_id: str = "us.amazon.nova-micro-v1:0") -> Agent:
     """Create a Strands Agent with the given system prompt."""
-    model = BedrockModel(model_id=model_id)
+    model = BedrockModel(model_id=model_id, **request_fields(model_id))
     return Agent(model=model, system_prompt=system_prompt)
 
 

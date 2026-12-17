@@ -10,12 +10,14 @@ from strands import Agent
 from strands.models import BedrockModel
 
 import fallback as fb
+from model_tuning import request_fields
 from parsing import parse_commands
 from state import summarize_state
 
 
 def create_agent(system_prompt: str, model_id: str = "us.amazon.nova-micro-v1:0") -> Agent:
-    return Agent(model=BedrockModel(model_id=model_id), system_prompt=system_prompt, callback_handler=None)
+    return Agent(model=BedrockModel(model_id=model_id, **request_fields(model_id)), system_prompt=system_prompt,
+                 callback_handler=None)
 
 
 def create_invoke_handler(app, agent: Agent, default_agent_id: str, role: str, variant: str = "balanced"):

@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import fallback
 import parsing
+from model_tuning import request_fields
 from prompt import system_prompt_for
 from state import summarize_state
 
@@ -71,6 +72,13 @@ def test_state_summary_detects_score_state_and_uses_derived():
 def test_system_prompt_has_role_note():
     p = system_prompt_for("KEEPER")
     assert "TEAM TACTICS ARE A VOTE" in p and "KEEPER" in p
+
+
+def test_only_the_models_that_think_first_get_a_request_setting():
+    assert request_fields("us.moonshotai.kimi-k3.1") == {"additional_request_fields": {"reasoning_effort": "low"}}
+    assert request_fields("us.xai.grok-4.7") == {"additional_request_fields": {"reasoning": {"effort": "low"}}}
+    for model in ("us.amazon.nova-micro-v1:0", "us.amazon.nova-2-lite-v1:0", "us.amazon.ergo-1.0", "", None):
+        assert request_fields(model) == {}
 
 
 if __name__ == "__main__":
