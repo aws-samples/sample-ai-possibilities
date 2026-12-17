@@ -136,6 +136,17 @@ FWD2_CONFIG = FallbackConfig(
 )
 
 
+def config_for_role(role: str, slot: int) -> FallbackConfig:
+    """Fallback play for a match role (GK, DEF, MID or FWD).
+
+    Forwards take a flank each by squad slot, so two of them do not stand on
+    the same spot.
+    """
+    if role == "FWD":
+        return FWD1_CONFIG if slot % 2 else FWD2_CONFIG
+    return {"GK": GK_CONFIG, "DEF": DEF_CONFIG, "MID": MID_CONFIG}[role]
+
+
 # ---------------------------------------------------------------------------
 # Factory
 # ---------------------------------------------------------------------------

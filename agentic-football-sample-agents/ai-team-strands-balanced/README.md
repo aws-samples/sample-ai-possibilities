@@ -154,6 +154,28 @@ ALL_AGENTS = ["ai-gk", "ai-def", "ai-mid", "ai-fwd1", "ai-fwd2", "ai-myagent"]
 | 3         | Forward 1  | Nova Micro    |
 | 4         | Forward 2  | Nova Lite     |
 
+### Formations and roles
+
+These agents are written for a 1-1-2 line-up (GK, DEF, MID, FWD, FWD), and each agent's role is
+defined by its system prompt. That stays true whatever formation your team has in the Player Portal.
+
+The formation does decide where the match lines your players up, and it gives each squad slot a role.
+For example, slot 2 is a midfielder in 1-1-2 and a second defender in 2-1-1. When a turn includes that
+role (`positionLabel`: `GK`, `DEF`, `MID` or `FWD`), an agent can follow it. This is off by default.
+To turn it on for an agent, pass `follow_match_role=True`:
+
+```python
+create_invoke_handler(
+    app, agent, MY_PLAYER_ID, POSITION_LABEL, fallback_commands,
+    fallback_cfg=MID_CONFIG,
+    follow_match_role=True,
+)
+```
+
+With it on, when the match role differs from the agent's own, the game-state summary sent to the
+model names the match role and how to play it, and the rule-based fallback plays that role too.
+When the two agree, or the turn has no role, nothing changes.
+
 ## Available Commands
 
 Commands are what the LLM returns to control the player each tick.

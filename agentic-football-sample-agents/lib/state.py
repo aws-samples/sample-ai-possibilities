@@ -151,13 +151,56 @@ def dist(pos1: dict, pos2: dict) -> float:
     )
 
 
+# The roles a match can give a player. Which one depends on the team's formation:
+# squad slot 2 is a defender in 2-1-1 and a midfielder in 1-1-2.
+MATCH_ROLES = ("GK", "DEF", "MID", "FWD")
+
+# What to tell an agent whose match role differs from the one its instructions describe.
+ROLE_PLAY = {
+    "GK": "stay on your goal line, move across it with the ball, and distribute to a teammate when you hold it",
+    "DEF": "stay between the ball and your own goal, mark the nearest attacker, and pass forward when you win the ball",
+    "MID": "link defence and attack: press the ball in midfield, pass forward, and shoot only when close to goal",
+    "FWD": "stay ahead of the ball in the opponent's half, get free for a pass, and shoot when close to goal",
+}
+
+
+def role_family(label: str) -> str:
+    """FWD1 and FWD2 are both forwards; every other label is its own role."""
+    label = str(label).strip().upper()
+    return "FWD" if label.startswith("FWD") else label
+
+
+def role_for_match(prompt_data: dict, written_label: str):
+    """The role this match gives the player, when it differs from the one the agent was written for.
+
+    The platform sends ``positionLabel`` with every turn. It follows the team's
+    formation, so the same squad slot can be a defender in one match and a
+    midfielder in the next. Returns None when the field is missing, is not a
+    role we know, or already matches the agent's own role.
+    """
+    sent = prompt_data.get("positionLabel")
+    if not isinstance(sent, str):
+        return None
+    sent = sent.strip().upper()
+    if sent not in MATCH_ROLES or sent == role_family(written_label):
+        return None
+    return sent
+
+
 def summarize_state(
     game_state: dict,
     team_id: int,
     my_player_id: int,
     position_label: str,
+    match_role: str | None = None,
 ) -> str:
-    """Build a concise text summary of the game state for a single-player agent."""
+    """Build a concise text summary of the game state for a single-player agent.
+
+    ``match_role`` is set only when the match gives the player a different role
+    from the one the agent was written for (see role_for_match).
+    """
+    my_role = role_family(match_role or position_label)
+    shown_label = match_role or position_label
     ball = game_state.get("ball", {})
     ball_pos = ball.get("position", {"x": 0, "y": 0})
     score = game_state.get("score", {})
@@ -198,14 +241,19 @@ def summarize_state(
         stam = me.get("stamina", 1.0)
         dist_ball = dist(pos, ball_pos)
         has_ball = holder_is_me(ball, players, team_id, my_player_id)
-        extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}" if position_label in ("MID", "FWD1", "FWD2") else ""
+        extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}" if my_role in ("MID", "FWD") else ""
         lines.append(
-            f">>> YOUR PLAYER ({position_label}, id={my_player_id}): "
+            f">>> YOUR PLAYER ({shown_label}, id={my_player_id}): "
             f"pos=({pos.get('x',0):.1f},{pos.get('y',0):.1f}) "
             # :.0f rounded the 0.0-1.0 fraction to a single digit, so the
             # model only ever saw 0 or 1 — fully rested or exhausted, with
             # nothing in between.
             f"stam={stam:.2f} distBall={dist_ball:.1f}{extra} hasBall={has_ball}"
+        )
+    if match_role:
+        lines.append(
+            f">>> YOUR ROLE THIS MATCH: {match_role}. Your team's formation puts you there, so play "
+            f"this role even where your instructions describe another one: {ROLE_PLAY[match_role]}."
         )
     lines.append("")
 
@@ -218,14 +266,14 @@ def summarize_state(
         pid = _player_idx(p)
         role = "GK" if pid == 0 else f"P{pid}"
         extra = ""
-        if position_label == "MID":
+        if my_role == "MID":
             extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}"
         lines.append(f"  {role}(id={pid}): ({pos.get('x',0):.1f},{pos.get('y',0):.1f}){extra}")
 
     lines.append("")
 
     # Opponents
-    opp_header = "Opponents (defenders to watch):" if position_label in ("FWD1", "FWD2") else "Opponents:"
+    opp_header = "Opponents (defenders to watch):" if my_role == "FWD" else "Opponents:"
     lines.append(opp_header)
     for p in opponents:
         pos = p.get("position", {})
