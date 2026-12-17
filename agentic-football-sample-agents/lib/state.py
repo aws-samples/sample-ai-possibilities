@@ -90,11 +90,17 @@ def _possession_idx(ball: dict):
     return ball.get("possessionPlayerId")
 
 
+# The playing area: x spans goal line to goal line, y touchline to touchline.
+# Every distance and target in these samples is in these units.
+GOAL_LINE_X = 6.5
+TOUCHLINE_Y = 3.5
+
+
 def get_goal_positions(team_id: int) -> tuple[float, float]:
     """Return (my_goal_x, opp_goal_x) based on team."""
     if team_id == 0:
-        return -55.0, 55.0
-    return 55.0, -55.0
+        return -GOAL_LINE_X, GOAL_LINE_X
+    return GOAL_LINE_X, -GOAL_LINE_X
 
 
 def get_possession_info(ball: dict, players: list, team_id: int) -> tuple:
@@ -177,7 +183,8 @@ def summarize_state(
         f"Time: {game_time:.0f}s | Score: {score.get('home',0)}-{score.get('away',0)} | "
         f"Team: {team_id} ({'HOME' if team_id == 0 else 'AWAY'}) | PlayMode: {play_mode}",
         f"Ball: ({ball_pos.get('x',0):.1f}, {ball_pos.get('y',0):.1f}) held by {ball_status}",
-        f"Your goal at x={my_goal_x:.0f} | Opponent goal at x={opp_goal_x:.0f}",
+        f"Your goal at x={my_goal_x:.1f} | Opponent goal at x={opp_goal_x:.1f} | "
+        f"Pitch: x {-GOAL_LINE_X:.1f}..{GOAL_LINE_X:.1f}, y {-TOUCHLINE_Y:.1f}..{TOUCHLINE_Y:.1f}",
         "",
     ]
 
