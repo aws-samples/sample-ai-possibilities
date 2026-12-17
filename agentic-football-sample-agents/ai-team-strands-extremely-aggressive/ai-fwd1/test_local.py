@@ -23,7 +23,7 @@ def test_summarize():
 
 
 def test_fallback():
-    """FWD1 has the ball at x=14 — far from goal, should MOVE_TO toward goal."""
+    """FWD1 has the ball at x=1.7 — far from goal, should MOVE_TO toward goal."""
     print(f"=== FALLBACK ({POSITION_LABEL}, has ball) ===")
     cmds = fallback_commands(GAME_STATE, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
@@ -42,7 +42,7 @@ def test_fallback_shoot():
     print(f"=== FALLBACK SHOOT ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][3]["position"] = {"x": 40, "y": -5}  # near opp goal
+    state["players"][3]["position"] = {"x": 4.7, "y": -0.5}  # near opp goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
@@ -56,7 +56,7 @@ def test_fallback_press():
     print(f"=== FALLBACK PRESS ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = "agentId_6"  # opponent has ball
-    state["ball"]["position"] = {"x": 18, "y": -3}  # near FWD1
+    state["ball"]["position"] = {"x": 2.1, "y": -0.3}  # near FWD1
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")

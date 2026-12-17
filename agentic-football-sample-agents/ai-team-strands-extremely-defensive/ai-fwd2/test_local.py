@@ -42,7 +42,7 @@ def test_fallback_shoot():
     print(f"=== FALLBACK SHOOT ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][4]["position"] = {"x": 40, "y": 8}  # near opp goal
+    state["players"][4]["position"] = {"x": 4.7, "y": 0.8}  # near opp goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
@@ -57,7 +57,7 @@ def test_fallback_advance():
     print(f"=== FALLBACK ADVANCE ({POSITION_LABEL}) ===")
     state = json.loads(json.dumps(GAME_STATE))
     state["ball"]["possessionAgentId"] = f"agentId_{MY_PLAYER_ID}"
-    state["players"][4]["position"] = {"x": 10, "y": 8}  # far from goal
+    state["players"][4]["position"] = {"x": 1.2, "y": 0.8}  # far from goal
     cmds = fallback_commands(state, TEAM_ID, MY_PLAYER_ID)
     for c in cmds:
         print(f"  P{c['playerId']}: {c['commandType']} {c.get('parameters', {})}")
