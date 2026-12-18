@@ -189,6 +189,14 @@ The samples use Amazon Nova (about 1 s a turn). Set `model_id` in `create_agent(
 Kimi and Grok think before they answer. `lib/model_tuning.py` asks them for low effort, which is
 what keeps a turn this short; it is applied for you. Ergo's thinking level is fixed.
 
+## Coaching during a match
+
+Messages you type in the match viewer's chat arrive in `gameState.teamChat`. `lib/state.py` adds your
+own side's last three to the end of each turn's briefing, under `COACH`; the other team's coach is
+never shown to your agents. There is nothing to configure. A message is advice ("press high", "stop
+shooting from distance") and the agent still replies with commands in the usual format. To make an
+agent follow the coach more or less closely, say so in its system prompt.
+
 ## Available Commands
 
 Commands are what the LLM returns to control the player each tick.

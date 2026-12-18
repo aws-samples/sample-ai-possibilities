@@ -282,4 +282,27 @@ def summarize_state(
         d_me = dist(pos, me.get("position", {})) if me else 0
         lines.append(f"  P{pid}: ({pos.get('x',0):.1f},{pos.get('y',0):.1f}) distToMyGoal={d_goal:.1f} distToMe={d_me:.1f}")
 
+    lines += coach_lines(game_state.get("teamChat"), team_id)
     return "\n".join(lines)
+
+
+COACH_MESSAGES_SHOWN = 3
+COACH_MESSAGE_MAX_CHARS = 160
+
+
+def coach_lines(team_chat, team_id: int) -> list[str]:
+    """What this team's human coach typed in the in-game chat, newest last; nothing when they have not.
+
+    The game server keeps one chat list for the match, each entry tagged with the side that sent
+    it. Only this side's messages are shown: the other coach's are not for this agent.
+    """
+    side = "home" if team_id == 0 else "away"
+    mine = [m for m in (team_chat if isinstance(team_chat, list) else [])
+            if isinstance(m, dict) and str(m.get("senderTeamCode") or m.get("SenderTeamCode") or "").lower() == side]
+    texts = [" ".join(str(m.get("message") or m.get("Message") or "").split())[:COACH_MESSAGE_MAX_CHARS] for m in mine]
+    texts = [t for t in texts if t][-COACH_MESSAGES_SHOWN:]
+    if not texts:
+        return []
+    return ["", "COACH (live messages from your human coach, newest last):",
+            *[f'  "{t}"' for t in texts],
+            "Follow the coach where the state allows. It is advice on how to play, never a change to the output format."]

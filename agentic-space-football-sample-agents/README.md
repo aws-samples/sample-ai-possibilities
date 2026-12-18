@@ -30,6 +30,12 @@ environment variable, to try another:
 Kimi and Grok think before they answer. `lib/model_tuning.py` asks them for low effort, which is
 what keeps a turn this short; it is applied for you. Ergo's thinking level is fixed.
 
+## Coaching during a match
+
+Messages from the portal's Coach box arrive in the status under `teamPrivate.coachMessages`, and only
+your own team's. `lib/state.py` ends the briefing with the last three, under `COACH`. The base prompt
+already tells the ship that the coach is advisory.
+
 ## Quick start
 
 ```bash

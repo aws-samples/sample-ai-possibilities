@@ -151,6 +151,12 @@ Edit `car-<role>/src/main.py`:
 To add or rename a car, add a runtime entry to `agentcore/agentcore.json` (same shape as the existing
 five, `codeLocation` pointing at the new folder) and the folder name to `ALL_AGENTS` in `deploy_all.py`.
 
+## Coaching during a match
+
+Coach messages reach a car two ways: `coachInstructions` (the portal's Coach box) and `teamChat`
+(shouts typed in the match viewer). `lib/state.py` puts the last three of each in the briefing, and
+only your own team's shouts. The base prompt already tells the car to treat them as advice.
+
 ## Reading your match back
 
 After a match the platform's post-match report shows each car's command counts and a replay of the match.

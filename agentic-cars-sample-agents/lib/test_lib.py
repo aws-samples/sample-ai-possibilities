@@ -151,6 +151,19 @@ def test_only_the_models_that_think_first_get_a_request_setting():
         assert request_fields(model) == {}
 
 
+def test_a_car_is_briefed_on_its_own_coachs_shouts_and_not_the_other_teams():
+    status = _status()
+    status["teamChat"] = [{"senderTeamCode": "HOME1", "message": "press high"},
+                          {"senderTeamCode": "AWAY1", "message": "home cars: stop"},
+                          {"message": "no sender"}, "junk"]
+    home = summarize_state(status, "HOME1", "HOME1-2", "DEFENDER", 1)
+    assert "Coach shouts: press high" in home and "stop" not in home and "no sender" not in home
+    away = summarize_state(status, "AWAY1", "AWAY1-4", "STRIKER", -1)
+    assert "Coach shouts: home cars: stop" in away and "press high" not in away
+    status["teamChat"] = [{"senderTeamCode": "AWAY1", "message": "home cars: stop"}]
+    assert "Coach shouts" not in summarize_state(status, "HOME1", "HOME1-2", "DEFENDER", 1)
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:
