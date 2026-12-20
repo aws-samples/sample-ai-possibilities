@@ -1,6 +1,6 @@
 ---
 title: "04 Responses Api"
-date: 2026-10-15
+date: 2026-12-20
 layout: snippet
 language: python
 description: "Structured output via the OpenAI-compatible Responses API on Bedrock.

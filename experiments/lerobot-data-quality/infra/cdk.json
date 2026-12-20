@@ -1,0 +1,17 @@
+{
+  "app": "python3 app.py",
+  "context": {
+    "stackName": "LerobotDataQuality",
+    "inferenceProfile": "us.twelvelabs.pegasus-1-5-v1:0",
+    "analyzer": "pegasus",
+    "mediaMode": "auto",
+    "maxConcurrency": 5,
+    "auditMemoryMb": 1024,
+    "retainData": true,
+    "sourceBucket": "",
+    "sourceBucketSsmParameter": "",
+    "sourcePrefix": "",
+    "@aws-cdk/aws-stepfunctions:useDistributedMapResultWriterV2": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true
+  }
+}

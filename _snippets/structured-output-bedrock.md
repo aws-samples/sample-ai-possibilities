@@ -1,6 +1,6 @@
 ---
 title: "Structured Outputs on Amazon Bedrock"
-date: 2026-10-15
+date: 2026-12-20
 description: "This project is for educational purposes and it is not designed for production use. For production use, please implement proper security, scalability, and compliance measures appropriate for your use case."
 layout: snippet
 difficulty: easy

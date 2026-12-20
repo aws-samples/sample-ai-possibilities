@@ -1,6 +1,6 @@
 ---
 title: "06 Invoke Model With Caching"
-date: 2026-10-15
+date: 2026-12-20
 layout: snippet
 language: python
 description: "06 - Bedrock InvokeModel API + Prompt Caching + AgentCore Code Interpreter

@@ -1,6 +1,6 @@
 ---
 title: "07 Programmatic Tool Calling"
-date: 2026-10-15
+date: 2026-12-20
 layout: snippet
 language: python
 description: "07 - Programmatic Tool Calling Pattern with AgentCore Code Interpreter

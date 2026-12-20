@@ -1,6 +1,6 @@
 ---
 title: "Health Guide Assistant: Amazon Nova Sonic with Amazon Bedrock Knowledge Bases"
-date: 2026-10-15
+date: 2026-12-20
 description: "**This project is for educational purposes and not designed for production use.**"
 layout: demo
 difficulty: medium
