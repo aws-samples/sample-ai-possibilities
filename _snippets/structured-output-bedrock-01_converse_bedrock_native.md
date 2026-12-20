@@ -1,6 +1,6 @@
 ---
 title: "01 Converse Bedrock Native"
-date: 2026-10-15
+date: 2026-12-20
 layout: snippet
 language: python
 description: "Structured output via Converse, using Bedrock's own schema field.

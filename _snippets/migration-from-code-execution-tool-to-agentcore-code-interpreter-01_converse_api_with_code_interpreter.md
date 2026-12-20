@@ -1,6 +1,6 @@
 ---
 title: "01 Converse Api With Code Interpreter"
-date: 2026-10-15
+date: 2026-12-20
 layout: snippet
 language: python
 description: "01 - Bedrock Converse API + AgentCore Code Interpreter
