@@ -1,49 +1,39 @@
 ---
 title: "Robot Episode Data Quality Audit with TwelveLabs Pegasus on Amazon Bedrock"
-date: 2026-12-20
-description: "Collecting data for vision-language-action models, world models and other physical AI systems is slow. Every episode needs a robot reset, a recording, and then someone has to check that the recording is usable: that it is complete, that it does not start or end with idle time, and that the task visibly worked. This sample automates that check and keeps every step visible, so you can read, change or replace any part of it.
-
-Each recording goes through two stages. Deterministic checks decode the clip and verify its timestamps, duration and camera coverage. Then [TwelveLabs Pegasus 1.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-pegasus-1-5.html) on Amazon Bedrock watches the clip and reports the visible task outcome, quality flags and the usable start and end. The model's answer is validated, and the audit abstains when the evidence is ambiguous. The result is one JSON line per episode plus a report people can read.
-
-You can use it two ways, with the same Python code behind both:
-
-1. **A Python package and CLI** that runs on a laptop against local files or Amazon S3. A mock mode needs no AWS account.
-2. **An optional AWS CDK stack**: an S3 manifest upload starts an AWS Step Functions workflow that fans out over thousands of recordings with a Distributed Map and AWS Lambda workers.
-
-It reads [LeRobot](https://github.com/huggingface/lerobot) datasets directly, including v3 datasets where one MP4 holds many episodes. The design follows the pattern TwelveLabs shows for physical AI (timestamped, structured output from video); it is an independent sample, not a port of their product, and makes no claim of feature parity."
-layout: experiment
-difficulty: medium
+date: 2026-12-08
+description: "Collecting data for vision-language-action models, world models and other physical AI systems is slow. Every episode needs a robot reset, a recording, and then someone has to check that the recording is usable: that it is complete, that it does not start or end with idle time, and that the task…"
+layout: "experiment"
+difficulty: "medium"
 source_folder: "experiments/lerobot-data-quality"
-
 tags:
-  - bedrock
-  - twelvelabs
-  - pegasus
-  - video-understanding
-  - physical-ai
-  - robotics
-  - lerobot
-  - step-functions
-  - python
-  - cdk
-  - serverless
+  - "bedrock"
+  - "twelvelabs"
+  - "pegasus"
+  - "video-understanding"
+  - "physical-ai"
+  - "robotics"
+  - "lerobot"
+  - "step-functions"
+  - "python"
+  - "cdk"
+  - "serverless"
 technologies:
-  - Python 3.12+
-  - Amazon Bedrock (TwelveLabs Pegasus 1.5)
-  - AWS Step Functions (Distributed Map)
-  - AWS Lambda
-  - Amazon S3
-  - Amazon EventBridge
-  - AWS CDK (Python)
-  - PyAV (FFmpeg)
-  - AWS SDK for Python (boto3)
+  - "Python 3.12+"
+  - "Amazon Bedrock (TwelveLabs Pegasus 1.5)"
+  - "AWS Step Functions (Distributed Map)"
+  - "AWS Lambda"
+  - "Amazon S3"
+  - "Amazon EventBridge"
+  - "AWS CDK (Python)"
+  - "PyAV (FFmpeg)"
+  - "AWS SDK for Python (boto3)"
+excerpt_separator: ""
 ---
 
-# Robot Episode Data Quality Audit with TwelveLabs Pegasus on Amazon Bedrock
-
+{% raw %}
 Audit robot recordings before you train on them: find where usable task activity starts and ends, label the visible outcome, flag quality problems, and organise episodes through metadata, without moving or changing a single video.
 
-![Architecture](docs/architecture.png)
+![Architecture](/sample-ai-possibilities/experiments/lerobot-data-quality/docs/architecture.png)
 
 ## Overview
 
@@ -207,7 +197,7 @@ lerobot-dq collection --store runs/store --project my-robot --collection kitchen
 
 Running the same manifest again does nothing. Local videos are sent to Pegasus as inline clips cut by stream copy (no re-encoding, up to 25 MB each). Videos in S3 are passed by reference with a time range.
 
-Other commands: `lerobot-dq --help`. The manifest and output formats are in [docs/reference.md](docs/reference.md).
+Other commands: `lerobot-dq --help`. The manifest and output formats are in [docs/reference.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/docs/reference.md).
 
 ### Path 2: deploy the workflow
 
@@ -258,7 +248,7 @@ aws s3 cp "s3://$BUCKET/reports/svla-so101/pickplace/batches/sample-001/report.m
 
 The manifest key must be `manifests/<project>/<collection>/<batch>.json` and match the IDs inside the file. Sources must sit under `uploads/<project>/<collection>/`.
 
-Stack settings live in [`infra/cdk.json`](infra/cdk.json) and can be overridden with `-c name=value`:
+Stack settings live in [`infra/cdk.json`](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/infra/cdk.json) and can be overridden with `-c name=value`:
 
 | Setting | Default | Purpose |
 |---|---|---|
@@ -281,7 +271,7 @@ Stack settings live in [`infra/cdk.json`](infra/cdk.json) and can be overridden 
 
 Model calls are not exactly-once: a retried item may call the model again. Results are idempotent because they are stored by identity and reused.
 
-More detail: [docs/operations.md](docs/operations.md) for concurrency, retries, recovery, limits and sizing, [docs/contributor-access.md](docs/contributor-access.md) for IAM scoping, [docs/reference.md](docs/reference.md) for formats.
+More detail: [docs/operations.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/docs/operations.md) for concurrency, retries, recovery, limits and sizing, [docs/contributor-access.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/docs/contributor-access.md) for IAM scoping, [docs/reference.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/docs/reference.md) for formats.
 
 ## Using with the Physical AI Toolchain on AWS
 
@@ -343,7 +333,7 @@ This is a small sample of one task on one robot. Treat the numbers as a smoke te
 - **Concurrency**: `maxConcurrency` is the number of model calls in flight. At about 5 seconds per recording, concurrency 5 is roughly 60 requests per minute, which was the default account quota for Pegasus 1.5 cross-Region inference when this was written. Check yours under Service Quotas before raising it. Throttled calls are retried, so too high a value costs time, not correctness.
 - **Everything else** (Lambda, Step Functions, S3, EventBridge) is small by comparison: the 1,000-recording mock run used about 6 minutes of Lambda time in total.
 
-Details and formulas: [docs/operations.md](docs/operations.md).
+Details and formulas: [docs/operations.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/experiments/lerobot-data-quality/docs/operations.md).
 
 ## Limitations
 
@@ -371,11 +361,8 @@ If you deployed with `-c retainData=false`, the bucket is emptied and deleted wi
 
 - This project is for educational purposes and it is not designed for production use. For production use, please implement proper security, scalability, and compliance measures appropriate for your use case.
 - The sample dataset `lerobot/svla_so101_pickplace` is published under Apache-2.0 by its authors and is downloaded at run time, not redistributed here.
-
+{% endraw %}
 
 <div class='source-links'>
-  <h3>View Source</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/experiments/lerobot-data-quality' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/experiments/lerobot-data-quality' class='btn btn-primary'>View on GitHub</a>
 </div>

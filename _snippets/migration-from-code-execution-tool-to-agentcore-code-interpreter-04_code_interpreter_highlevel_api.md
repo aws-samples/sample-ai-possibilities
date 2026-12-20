@@ -1,38 +1,14 @@
 ---
 title: "04 Code Interpreter Highlevel Api"
-date: 2026-12-20
-layout: snippet
-language: python
-description: "04 - AgentCore Code Interpreter High-Level API (Direct, No Model)
-
-This uses the AgentCore SDK's high-level CodeInterpreter class to execute
-code directly — no Claude, no agentic loop. Useful when your application
-already knows what code to run (batch jobs, testing, pipelines).
-
-Requirements:
-    pip install bedrock-agentcore
-
-Usage:
-    # Configure AWS credentials (IAM, SSO, or environment variables)
-    python 04_code_interpreter_highlevel_api.py"
+date: 2026-02-18
+description: "04 - AgentCore Code Interpreter High-Level API (Direct, No Model)"
+layout: "snippet"
+language: "python"
 source_file: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/04_code_interpreter_highlevel_api.py"
+excerpt_separator: ""
 ---
 
-# 04 Code Interpreter Highlevel Api
-
-04 - AgentCore Code Interpreter High-Level API (Direct, No Model)
-
-This uses the AgentCore SDK's high-level CodeInterpreter class to execute
-code directly — no Claude, no agentic loop. Useful when your application
-already knows what code to run (batch jobs, testing, pipelines).
-
-Requirements:
-    pip install bedrock-agentcore
-
-Usage:
-    # Configure AWS credentials (IAM, SSO, or environment variables)
-    python 04_code_interpreter_highlevel_api.py
-
+{% raw %}
 ```python
 """
 04 - AgentCore Code Interpreter High-Level API (Direct, No Model)
@@ -63,16 +39,16 @@ def run_code(code: str, language: str = "python") -> str:
 
     try:
         response = code_client.invoke("executeCode", {
-  "language": language,
-  "code": code
+            "language": language,
+            "code": code
         })
 
         results = []
         for event in response["stream"]:
-  if "result" in event:
-      for item in event["result"].get("content", []):
-          if item["type"] == "text":
-              results.append(item["text"])
+            if "result" in event:
+                for item in event["result"].get("content", []):
+                    if item["type"] == "text":
+                        results.append(item["text"])
         return "\n".join(results)
     finally:
         code_client.stop()
@@ -98,11 +74,9 @@ print(f"Sample Std Dev:     {np.std(data, ddof=1):.4f}")
     print("--- Executing code via AgentCore Code Interpreter ---")
     output = run_code(code)
     print(output)
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/04_code_interpreter_highlevel_api.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/04_code_interpreter_highlevel_api.py' class='btn btn-primary'>View on GitHub</a>
 </div>

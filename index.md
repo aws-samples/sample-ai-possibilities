@@ -17,7 +17,8 @@ permalink: /
 <section class="section-block">
   <h2>Latest Demos</h2>
   <div class="content-grid">
-    {% for demo in site.demos limit:3 %}
+    {% assign latest_demos = site.demos | sort: 'date' | reverse %}
+    {% for demo in latest_demos limit:3 %}
       <div class="content-card">
         <h3><a href="{{ demo.url | relative_url }}">{{ demo.title }}</a></h3>
         <p>{{ demo.description }}</p>
@@ -29,7 +30,8 @@ permalink: /
 <section class="section-block">
   <h2>Recent Experiments</h2>
   <div class="content-grid">
-    {% for experiment in site.experiments limit:3 %}
+    {% assign latest_experiments = site.experiments | sort: 'date' | reverse %}
+    {% for experiment in latest_experiments limit:3 %}
       <div class="content-card">
         <h3><a href="{{ experiment.url | relative_url }}">{{ experiment.title }}</a></h3>
         <p>{{ experiment.description }}</p>
@@ -41,7 +43,8 @@ permalink: /
 <section class="section-block">
   <h2>Recent Snippets</h2>
   <div class="content-grid">
-    {% for snippet in site.snippets limit:3 %}
+    {% assign latest_snippets = site.snippets | sort: 'date' | reverse %}
+    {% for snippet in latest_snippets limit:3 %}
       <div class="content-card">
         <h3><a href="{{ snippet.url | relative_url }}">{{ snippet.title }}</a></h3>
         <p>{{ snippet.description }}</p>

@@ -1,48 +1,43 @@
 ---
 title: "Video Keeper - AI-Powered Video Library with Multimodal Agentic Search via Amazon Bedrock"
-date: 2026-12-20
-description: "Transform any video collection into an intelligent, searchable library using multi-modal AI and agentic conversation. This solution leverages **Amazon Bedrock's serverless native TwelveLabs models**, Strands SDK (Agentic framework), Amazon Nova, Cohere embedding, Anthropic Claude, and Amazon Transcribe to retrieve rich insights from videos - all without requiring external API keys or third-party SDKs. This is a generic video search solution which works with any type of videos.
-
-**🎯 Key Innovation**: This implementation uses TwelveLabs' cutting-edge video understanding models (Marengo and Pegasus) directly through Amazon Bedrock, providing enterprise-grade video AI capabilities with simplified deployment and billing through your AWS account.
-
-<img src="./images/UI.jpg" alt="Webserver UI" width="800" />"
-layout: experiment
-difficulty: medium
+date: 2025-07-13
+description: "Transform any video collection into an intelligent, searchable library using multi-modal AI and agentic conversation. This solution leverages Amazon Bedrock's serverless native TwelveLabs models, Strands SDK (Agentic framework), Amazon Nova, Cohere embedding, Anthropic Claude, and Amazon Transcribe…"
+layout: "experiment"
+difficulty: "medium"
 source_folder: "experiments/intelligent-video-search-ai-agent-twelve-labs-via-bedrock"
-
 tags:
-  - ai-agents
-  - video-to-video-search
-  - bedrock
-  - bedrock-twelvelabs
-  - python
-  - demo
-  - strands
-  - mcp
-  - serverless
+  - "ai-agents"
+  - "video-to-video-search"
+  - "bedrock"
+  - "bedrock-twelvelabs"
+  - "python"
+  - "demo"
+  - "strands"
+  - "mcp"
+  - "serverless"
 technologies:
-  - Python 3.11+
-  - AWS SDK (boto3)
-  - Amazon Bedrock (with TwelveLabs models)
-  - Amazon Nova
-  - Amazon OpenSearch Serverless
-  - AWS Step Functions
-  - Strands Agents SDK
-  - Model Context Protocol (MCP)
-  - FastAPI
-  - React
-  - Tailwind CSS
+  - "Python 3.11+"
+  - "AWS SDK (boto3)"
+  - "Amazon Bedrock (with TwelveLabs models)"
+  - "Amazon Nova"
+  - "Amazon OpenSearch Serverless"
+  - "AWS Step Functions"
+  - "Strands Agents SDK"
+  - "Model Context Protocol (MCP)"
+  - "FastAPI"
+  - "React"
+  - "Tailwind CSS"
+excerpt_separator: ""
 ---
 
-# Video Keeper - AI-Powered Video Library with Multimodal Agentic Search via Amazon Bedrock
-
+{% raw %}
 ## Overview
 
 Transform any video collection into an intelligent, searchable library using multi-modal AI and agentic conversation. This solution leverages **Amazon Bedrock's serverless native TwelveLabs models**, Strands SDK (Agentic framework), Amazon Nova, Cohere embedding, Anthropic Claude, and Amazon Transcribe to retrieve rich insights from videos - all without requiring external API keys or third-party SDKs. This is a generic video search solution which works with any type of videos.
 
 **🎯 Key Innovation**: This implementation uses TwelveLabs' cutting-edge video understanding models (Marengo and Pegasus) directly through Amazon Bedrock, providing enterprise-grade video AI capabilities with simplified deployment and billing through your AWS account.
 
-<img src="./images/UI.jpg" alt="Webserver UI" width="800" />
+<img src="/sample-ai-possibilities/experiments/intelligent-video-search-ai-agent-twelve-labs-via-bedrock/images/UI.jpg" alt="Webserver UI" width="800" />
 
 ## Tags
 
@@ -112,56 +107,56 @@ Video Keeper is an **agentic AI system** that automatically analyzes, indexes, a
 
 ## 🏗️ Architecture Overview
 
-<img src="./images/vid-architecture.png" alt="Architecture" width="800" />
+<img src="/sample-ai-possibilities/experiments/intelligent-video-search-ai-agent-twelve-labs-via-bedrock/images/vid-architecture.png" alt="Architecture" width="800" />
 
 ```
 ┌─────────────┐    ┌──────────────┐    ┌─────────────────┐
 │   S3 Video  │───▶│ EventBridge  │───▶│ Step Functions  │
 │   Upload    │    │   Trigger    │    │   Workflow      │
 └─────────────┘    └──────────────┘    └─────────────────┘
-                                       │
-         ┌─────────────────────────────┼─────────────────────────────┐
-         │                             ▼                             │
-         │                    ┌─────────────────┐                    │
-         │                    │ Lambda: Initiate│                    │
-         │                    │   Processing    │                    │
-         │                    └─────────────────┘                    │
-         │                             │                             │
-         │                             ▼                             │
+                                                 │
+                   ┌─────────────────────────────┼─────────────────────────────┐
+                   │                             ▼                             │
+                   │                    ┌─────────────────┐                    │
+                   │                    │ Lambda: Initiate│                    │
+                   │                    │   Processing    │                    │
+                   │                    └─────────────────┘                    │
+                   │                             │                             │
+                   │                             ▼                             │
        ┌─────────────────┐              ┌─────────────────┐              ┌─────────────────┐
        │ Amazon Bedrock  │◀────────────▶│ Lambda: Extract │─────────────▶│ OpenSearch      │
        │ TwelveLabs      │              │   Insights      │              │ Serverless      │
        │ (Marengo +      │              └─────────────────┘              │ (Vector + Text) │
        │  Pegasus)       │                       │                       └─────────────────┘
        └─────────────────┘                       ▼                                   ▲   ▲
-                              ┌─────────────────┐                          │   │
-                              │ Cohere Embed    │──────────────────────────┘   │
-                              │ (Semantic Vec.) │                              │
-                              └─────────────────┘                              │
-                                       │                                       │
-                                       ▼                                       │
-                              ┌─────────────────┐                              │
-                              │ Amazon Nova     │──────────────────────────────┘
-                              │ (Entity Extract)│                              
-                              └─────────────────┘                              
-         │
+                                        ┌─────────────────┐                          │   │
+                                        │ Cohere Embed    │──────────────────────────┘   │
+                                        │ (Semantic Vec.) │                              │
+                                        └─────────────────┘                              │
+                                                 │                                       │
+                                                 ▼                                       │
+                                        ┌─────────────────┐                              │
+                                        │ Amazon Nova     │──────────────────────────────┘
+                                        │ (Entity Extract)│                              
+                                        └─────────────────┘                              
+                   │
        ┌─────────────────┐              ┌─────────────────┐              ┌─────────────────┐
        │ Frontend React  │◀────────────▶│ AI Agent        │◀────────────▶│ MCP Server      │
        │ (Port 3000)     │              │ (Strands SDK)   │              │ (Port 8008)     │
        │                 │              │ (Port 8090)     │              │                 │
        └─────────────────┘              └─────────────────┘              └─────────────────┘
-         │                             │                                  │
-         │                             ▼                                  ▼
-         │                    ┌─────────────────┐              ┌─────────────────┐
-         └───────────────────▶│ Video API       │              │ OpenSearch      │
-                              │ (Port 8091)     │─────────────▶│ Video Search    │
-                              └─────────────────┘              └─────────────────┘
-                                       │
-                                       ▼
-                              ┌─────────────────┐
-                              │ Amazon Bedrock  │
-                              │ (Claude 3.5v2)  │
-                              └─────────────────┘
+                   │                             │                                  │
+                   │                             ▼                                  ▼
+                   │                    ┌─────────────────┐              ┌─────────────────┐
+                   └───────────────────▶│ Video API       │              │ OpenSearch      │
+                                        │ (Port 8091)     │─────────────▶│ Video Search    │
+                                        └─────────────────┘              └─────────────────┘
+                                                 │
+                                                 ▼
+                                        ┌─────────────────┐
+                                        │ Amazon Bedrock  │
+                                        │ (Claude 3.5v2)  │
+                                        └─────────────────┘
 ```
 
 ## 🚀 Quick Start
@@ -555,15 +550,13 @@ intelligent-video-search-ai-agent/
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
+{% endraw %}
 
 <div class='source-links'>
-  <h3>View Source</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/experiments/intelligent-video-search-ai-agent-twelve-labs-via-bedrock' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/experiments/intelligent-video-search-ai-agent-twelve-labs-via-bedrock' class='btn btn-primary'>View on GitHub</a>
 </div>

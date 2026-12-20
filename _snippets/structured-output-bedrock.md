@@ -1,27 +1,26 @@
 ---
 title: "Structured Outputs on Amazon Bedrock"
-date: 2026-12-20
-description: "This project is for educational purposes and it is not designed for production use. For production use, please implement proper security, scalability, and compliance measures appropriate for your use case."
-layout: snippet
-difficulty: easy
+date: 2026-10-15
+description: "Anthropic's own structured outputs documentation states that output_config was, at launch, only available on Bedrock through a legacy integration, for a short list of models -- not through Converse at all."
+layout: "snippet"
+difficulty: "easy"
 source_folder: "snippets/structured-output-bedrock"
-
 tags:
-  - bedrock
-  - structured-outputs
-  - python
-  - jupyter
-  - json-schema
+  - "bedrock"
+  - "structured-outputs"
+  - "python"
+  - "jupyter"
+  - "json-schema"
 technologies:
-  - Python 3.9+
-  - AWS SDK (boto3)
-  - Amazon Bedrock
-  - OpenAI SDK (for the Responses API examples)
-  - aws-bedrock-token-generator
+  - "Python 3.9+"
+  - "AWS SDK (boto3)"
+  - "Amazon Bedrock"
+  - "OpenAI SDK (for the Responses API examples)"
+  - "aws-bedrock-token-generator"
+excerpt_separator: ""
 ---
 
-# Structured Outputs on Amazon Bedrock
-
+{% raw %}
 Minimal, runnable examples of getting JSON-schema-constrained output from models on Amazon Bedrock, across both Bedrock endpoints and the mechanisms available on each.
 
 ## Overview
@@ -84,16 +83,13 @@ No resources are created -- these scripts only make inference calls. Nothing to 
 
 ## Security
 
-See [CONTRIBUTING.md](../../CONTRIBUTING.md) for security issue notifications.
+See [CONTRIBUTING.md](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md) for security issue notifications.
 
 ## Notes
 
 This project is for educational purposes and it is not designed for production use. For production use, please implement proper security, scalability, and compliance measures appropriate for your use case.
-
+{% endraw %}
 
 <div class='source-links'>
-  <h3>View Source</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/structured-output-bedrock' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/structured-output-bedrock' class='btn btn-primary'>View on GitHub</a>
 </div>

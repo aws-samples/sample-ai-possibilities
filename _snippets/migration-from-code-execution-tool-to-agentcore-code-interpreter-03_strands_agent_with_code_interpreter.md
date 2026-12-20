@@ -1,38 +1,14 @@
 ---
 title: "03 Strands Agent With Code Interpreter"
-date: 2026-12-20
-layout: snippet
-language: python
-description: "03 - Strands SDK + AgentCore Code Interpreter (Recommended)
-
-This is the RECOMMENDED migration path. Strands handles the agentic loop
-automatically — you define a tool, create an agent, and call it.
-The result is as simple as the Anthropic experience: one call does everything.
-
-Requirements:
-    pip install strands-agents bedrock-agentcore
-
-Usage:
-    # Configure AWS credentials (IAM, SSO, or environment variables)
-    python 03_strands_agent_with_code_interpreter.py"
+date: 2026-02-18
+description: "03 - Strands SDK + AgentCore Code Interpreter (Recommended)"
+layout: "snippet"
+language: "python"
 source_file: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/03_strands_agent_with_code_interpreter.py"
+excerpt_separator: ""
 ---
 
-# 03 Strands Agent With Code Interpreter
-
-03 - Strands SDK + AgentCore Code Interpreter (Recommended)
-
-This is the RECOMMENDED migration path. Strands handles the agentic loop
-automatically — you define a tool, create an agent, and call it.
-The result is as simple as the Anthropic experience: one call does everything.
-
-Requirements:
-    pip install strands-agents bedrock-agentcore
-
-Usage:
-    # Configure AWS credentials (IAM, SSO, or environment variables)
-    python 03_strands_agent_with_code_interpreter.py
-
+{% raw %}
 ```python
 """
 03 - Strands SDK + AgentCore Code Interpreter (Recommended)
@@ -77,16 +53,16 @@ def execute_python(code: str) -> str:
 
     try:
         response = code_client.invoke("executeCode", {
-  "language": "python",
-  "code": code
+            "language": "python",
+            "code": code
         })
 
         results = []
         for event in response["stream"]:
-  if "result" in event:
-      for item in event["result"].get("content", []):
-          if item["type"] == "text":
-              results.append(item["text"])
+            if "result" in event:
+                for item in event["result"].get("content", []):
+                    if item["type"] == "text":
+                        results.append(item["text"])
         return "\n".join(results)
     finally:
         code_client.stop()
@@ -107,11 +83,9 @@ if __name__ == "__main__":
     )
     print("\n--- Final Answer ---")
     print(response)
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/03_strands_agent_with_code_interpreter.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/03_strands_agent_with_code_interpreter.py' class='btn btn-primary'>View on GitHub</a>
 </div>

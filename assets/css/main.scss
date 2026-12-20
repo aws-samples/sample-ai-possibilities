@@ -622,3 +622,9 @@ footer {
   text-align: center;
   color: lighten($dark, 40%);
 }
+
+// Images from sample READMEs keep their proportions and never run past the page.
+.main-content img {
+  max-width: 100%;
+  height: auto;
+}

@@ -1,38 +1,20 @@
 ---
 title: "04 Responses Api"
-date: 2026-12-20
-layout: snippet
-language: python
-description: "Structured output via the OpenAI-compatible Responses API on Bedrock.
-
-Works the same way on both Bedrock endpoints -- just swap BASE_URL:
-  bedrock-runtime.{region}.amazonaws.com/openai/v1   (needs a cross-region
-                                             profile model id, e.g. "us.openai...")
-  bedrock-mantle.{region}.api.aws/openai/v1          (plain model id, e.g. "openai...")
-
-Auth is a short-lived bearer token derived from your AWS credentials --
-no SigV4 request signing needed."
+date: 2026-10-15
+description: "Structured output via the OpenAI-compatible Responses API on Bedrock."
+layout: "snippet"
+language: "python"
 source_file: "snippets/structured-output-bedrock/04_responses_api.py"
+excerpt_separator: ""
 ---
 
-# 04 Responses Api
-
-Structured output via the OpenAI-compatible Responses API on Bedrock.
-
-Works the same way on both Bedrock endpoints -- just swap BASE_URL:
-  bedrock-runtime.{region}.amazonaws.com/openai/v1   (needs a cross-region
-                                             profile model id, e.g. "us.openai...")
-  bedrock-mantle.{region}.api.aws/openai/v1          (plain model id, e.g. "openai...")
-
-Auth is a short-lived bearer token derived from your AWS credentials --
-no SigV4 request signing needed.
-
+{% raw %}
 ```python
 """Structured output via the OpenAI-compatible Responses API on Bedrock.
 
 Works the same way on both Bedrock endpoints -- just swap BASE_URL:
   bedrock-runtime.{region}.amazonaws.com/openai/v1   (needs a cross-region
-                                             profile model id, e.g. "us.openai...")
+                                                       profile model id, e.g. "us.openai...")
   bedrock-mantle.{region}.api.aws/openai/v1          (plain model id, e.g. "openai...")
 
 Auth is a short-lived bearer token derived from your AWS credentials --
@@ -66,11 +48,9 @@ response = client.responses.create(
 )
 
 print(response.output_text)
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/structured-output-bedrock/04_responses_api.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/structured-output-bedrock/04_responses_api.py' class='btn btn-primary'>View on GitHub</a>
 </div>

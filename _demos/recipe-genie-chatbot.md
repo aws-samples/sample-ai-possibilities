@@ -1,35 +1,34 @@
 ---
 title: "Recipe Genie - Real-time Data Integration with Amazon Bedrock Agents and MCP"
-date: 2026-12-20
-description: "This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file."
-layout: demo
-difficulty: medium
+date: 2025-06-18
+description: "Recipe Genie showcases how to build intelligent AI agents that can access real-time external data sources through MCP servers."
+layout: "demo"
+difficulty: "medium"
 source_folder: "demos/recipe-genie-chatbot"
-
 tags:
-  - bedrock
-  - python
-  - demo
-  - strands
-  - mcp
-  - agents
-  - real-time-data
-  - fastapi
-  - react
+  - "bedrock"
+  - "python"
+  - "demo"
+  - "strands"
+  - "mcp"
+  - "agents"
+  - "real-time-data"
+  - "fastapi"
+  - "react"
 technologies:
-  - Python 3.9+
-  - AWS SDK (boto3)
-  - Amazon Bedrock
-  - Strands Agents SDK
-  - Model Context Protocol (MCP)
-  - FastAPI
-  - React
-  - WebSockets
-  - Tailwind CSS
+  - "Python 3.9+"
+  - "AWS SDK (boto3)"
+  - "Amazon Bedrock"
+  - "Strands Agents SDK"
+  - "Model Context Protocol (MCP)"
+  - "FastAPI"
+  - "React"
+  - "WebSockets"
+  - "Tailwind CSS"
+excerpt_separator: ""
 ---
 
-# Recipe Genie - Real-time Data Integration with Amazon Bedrock Agents and MCP
-
+{% raw %}
 An AI-powered recipe chatbot that demonstrates real-time data integration using Amazon Bedrock Agents, Strands SDK, and Model Context Protocol (MCP).
 
 ## Overview
@@ -95,10 +94,10 @@ To grant Bedrock access to your identity, you can:
     "Version": "2012-10-17",
     "Statement": [
         {
-  "Sid": "BedrockFullAccess",
-  "Effect": "Allow",
-  "Action": ["bedrock:*"],
-  "Resource": "*"
+            "Sid": "BedrockFullAccess",
+            "Effect": "Allow",
+            "Action": ["bedrock:*"],
+            "Resource": "*"
         }
     ]
 }
@@ -228,12 +227,12 @@ The application will be available at `http://localhost:3003`
 │   React     │────▶│   FastAPI    │────▶│  MCP Server │
 │  Frontend   │     │   Backend    │     │  (Pricing)  │
 └─────────────┘     └──────────────┘     └─────────────┘
-                  │
-                  ▼
-          ┌────────────────────┐
-          │ Amazon Bedrock     │
-          │   Claude 3.5       │
-          └────────────────────┘
+                            │
+                            ▼
+                    ┌────────────────────┐
+                    │ Amazon Bedrock     │
+                    │   Claude 3.5       │
+                    └────────────────────┘
 ```
 
 ## Key Features
@@ -307,15 +306,13 @@ To remove all resources:
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
+{% endraw %}
 
 <div class='source-links'>
-  <h3>Full Source Code</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/recipe-genie-chatbot' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/recipe-genie-chatbot' class='btn btn-primary'>View on GitHub</a>
 </div>
