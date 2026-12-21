@@ -65,6 +65,8 @@ def test_away_holder_resolved_by_ball_position():
     assert holder_is_me(ball, _players(), AWAY, 1) is True
     assert holder_is_me(ball, _players(), HOME, 1) is False
     print("=== AWAY HOLDER: away p1 holds, home p1 does not ===")
+
+
 def test_with_ball_action_beats_distance_tie():
     """With-ball action is preferred over the nearer player."""
     players = copy.deepcopy(_players())
@@ -72,6 +74,19 @@ def test_with_ball_action_beats_distance_tie():
     ball = _ball(possessionAgentId="agentId_1", position={"x": -10, "y": 0, "z": 12})
     assert holder_is_me(ball, players, AWAY, 1) is True
     print("=== WITH-BALL: action preferred ===")
+
+
+def test_tie_break_tolerates_a_player_without_a_position():
+    """A payload can carry empty positions; resolving the holder must not raise."""
+    players = copy.deepcopy(_players())
+    for p in players:
+        if p["agentId"] == "agentId_1":
+            p["position"] = {}
+    ball = _ball(possessionAgentId="agentId_1", position={"x": 1.0, "y": 0.14, "z": -2.0})
+    assert holder_is_me(ball, players, HOME, 1) != holder_is_me(ball, players, AWAY, 1)
+    print("=== NO POSITION: one team still holds, no error ===")
+
+
 def test_server_isfree_is_honoured():
     """isFree is authoritative; it was previously ignored entirely."""
     assert get_possession_info(_ball(isFree=True), _players(), HOME) == (None, "free", False)

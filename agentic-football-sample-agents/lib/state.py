@@ -68,9 +68,9 @@ def _resolve_holder(ball: dict, players: list):
     if len(matches) > 1 and isinstance(pos, dict) and "x" in pos:
         with_ball = [p for p in matches if p.get("lastAction") == "AdvanceToGoalWithBall"
                      or p.get("currentAction") in ("DRIBBLING", "SHOOTING")]
-        by = pos.get("z", pos.get("y", 0))
-        matches = sorted(with_ball or matches, key=lambda p: math.hypot(
-            p["position"]["x"] - pos["x"], p["position"]["y"] - by))
+        ball_at = {"x": pos["x"], "y": pos.get("z", pos.get("y", 0))}
+        # A player with no position still counts; it must not stop the tick.
+        matches = sorted(with_ball or matches, key=lambda p: dist(p.get("position") or {}, ball_at))
     return matches[0] if matches else None
 
 
