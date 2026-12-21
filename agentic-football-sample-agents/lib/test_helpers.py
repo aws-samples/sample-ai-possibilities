@@ -136,7 +136,8 @@ GAME_STATE = {
     "modeTeamId": None,
     "score": {"home": 1, "away": 0},
     "ball": {
-        "position": {"x": 1.8, "y": -0.5, "z": 0}, "velocity": {"x": 0, "y": 0, "z": 0},
+        # As the server sends it: y is the ball's height, z its position across the pitch.
+        "position": {"x": 1.8, "y": 0.14, "z": -0.5}, "velocity": {"x": 0, "y": 0, "z": 0},
         "isFree": False, "possessionAgentId": "agentId_3",
         "rotation": {}, "angularVelocity": {},
     },

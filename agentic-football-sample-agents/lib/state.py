@@ -68,7 +68,7 @@ def _resolve_holder(ball: dict, players: list):
     if len(matches) > 1 and isinstance(pos, dict) and "x" in pos:
         with_ball = [p for p in matches if p.get("lastAction") == "AdvanceToGoalWithBall"
                      or p.get("currentAction") in ("DRIBBLING", "SHOOTING")]
-        ball_at = {"x": pos["x"], "y": pos.get("z", pos.get("y", 0))}
+        ball_at = ball_xy(ball)
         # A player with no position still counts; it must not stop the tick.
         matches = sorted(with_ball or matches, key=lambda p: dist(p.get("position") or {}, ball_at))
     return matches[0] if matches else None
@@ -139,6 +139,20 @@ def holder_is_me(ball: dict, players: list, team_id: int, my_player_id: int) -> 
     return _player_idx(holder) == my_player_id and _is_my_team(holder, team_id)
 
 
+def ball_xy(ball: dict) -> dict:
+    """The ball's position on the players' axes: x along the pitch, y across it.
+
+    The server sends players as {x, y} with y across the pitch, but the ball as
+    {x, y, z} with y as its HEIGHT (about 0.14 at rest) and z across the pitch.
+    Read as-is, the ball always looks to be on the centre line. A ball with no
+    z already uses y for across.
+    """
+    pos = ball.get("position") if isinstance(ball, dict) else None
+    if not isinstance(pos, dict):
+        return {"x": 0, "y": 0}
+    return {"x": pos.get("x", 0), "y": pos.get("z", pos.get("y", 0))}
+
+
 def dist(pos1: dict, pos2: dict) -> float:
     """Euclidean distance between two position dicts with x,y keys."""
     return math.sqrt(
@@ -198,7 +212,7 @@ def summarize_state(
     my_role = role_family(match_role or position_label)
     shown_label = match_role or position_label
     ball = game_state.get("ball", {})
-    ball_pos = ball.get("position", {"x": 0, "y": 0})
+    ball_pos = ball_xy(ball)
     score = game_state.get("score", {})
     game_time = game_state.get("gameTime", 0)
     play_mode = game_state.get("playMode", 0)
@@ -221,7 +235,7 @@ def summarize_state(
     lines = [
         f"Time: {game_time:.0f}s | Score: {score.get('home',0)}-{score.get('away',0)} | "
         f"Team: {team_id} ({'HOME' if team_id == 0 else 'AWAY'}) | PlayMode: {play_mode}",
-        f"Ball: ({ball_pos.get('x',0):.1f}, {ball_pos.get('y',0):.1f}) held by {ball_status}",
+        f"Ball: ({ball_pos['x']:.1f}, {ball_pos['y']:.1f}) held by {ball_status}",
         f"Your goal at x={my_goal_x:.1f} | Opponent goal at x={opp_goal_x:.1f} | "
         f"Pitch: x {-GOAL_LINE_X:.1f}..{GOAL_LINE_X:.1f}, y {-TOUCHLINE_Y:.1f}..{TOUCHLINE_Y:.1f}",
         "",

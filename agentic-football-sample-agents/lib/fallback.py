@@ -12,6 +12,7 @@ from state import (
     get_goal_positions,
     get_possession_info,
     holder_is_me,
+    ball_xy,
     dist,
     _player_idx,
     _is_my_team,
@@ -169,7 +170,7 @@ def build_fallback(cfg: FallbackConfig) -> Callable[[dict, int, int], list[dict]
 
     def fallback_commands(game_state: dict, team_id: int, my_player_id: int) -> list[dict]:
         ball = game_state.get("ball", {})
-        ball_pos = ball.get("position", {"x": 0, "y": 0})
+        ball_pos = ball_xy(ball)
         players = game_state.get("players", [])
         possession_id = _possession_idx(ball)
         my_goal_x, opp_goal_x = get_goal_positions(team_id)
