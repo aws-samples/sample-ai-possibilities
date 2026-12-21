@@ -8,8 +8,10 @@ import {
   type CustomJWTAuthorizerConfig,
   type HarnessDeploymentConfig,
 } from '@aws/agentcore-cdk';
-import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 
 /**
@@ -122,6 +124,11 @@ export class AgentCoreStack extends Stack {
         credentials,
         projectTags: spec.tags,
       });
+      // Tool Lambda log groups: 7-day retention, deleted with the stack (CDK default is 731 days, retained)
+      for (const fn of this.node.findAll().filter((c): c is lambda.Function => c instanceof lambda.Function)) {
+        (fn.logGroup.node.defaultChild as logs.CfnLogGroup).retentionInDays = logs.RetentionDays.ONE_WEEK;
+        fn.logGroup.applyRemovalPolicy(RemovalPolicy.DESTROY);
+      }
     }
 
     // Create payment infrastructure via CFN constructs
