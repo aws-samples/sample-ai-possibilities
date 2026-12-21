@@ -265,5 +265,6 @@ safety net, not a substitute for asking clearly for JSON.
 
 - x: -6.5 to +6.5 (goal line to goal line)
 - y: -3.5 to +3.5 (touchline to touchline)
+- The ball is the exception: the game state gives it as `{x, y, z}`, where `y` is its height off the ground and `z` is its position across the pitch (the players' `y`). `lib/state.py` `ball_xy()` converts it, so the summary your model reads and the fallback rules use one set of axes
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
