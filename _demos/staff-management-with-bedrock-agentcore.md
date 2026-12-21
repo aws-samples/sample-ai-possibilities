@@ -1,42 +1,36 @@
 ---
 title: "StaffCast - AI-Powered Dual-Portal Staff Management System"
-date: 2026-10-15
-description: "- **Educational Purpose**: This project demonstrates AI integration patterns and is not production-ready
-- **Model Access**: Ensure your AWS account has access to Claude 3.5 Sonnet and Nova Canvas in your region
-- **Cost Management**: Monitor usage of Bedrock models, S3 storage, DynamoDB, Opensearch and other services involved - implement cost controls for production
-- **Image Quality**: Virtual try-on results depend heavily on input image quality - provide clear guidance to users
-- **Regional Availability**: Amazon Nova Canvas and Claude models may not be available in all AWS regions
-- **Rate Limits**: Be aware of Amazon Bedrock model rate limits and implement appropriate retry logic"
-layout: demo
-difficulty: medium
+date: 2025-09-17
+description: "StaffCast transforms traditional workforce management by providing separate, optimized experiences for managers and staff members."
+layout: "demo"
+difficulty: "medium"
 source_folder: "demos/staff-management-with-bedrock-agentcore"
-
 tags:
-  - bedrock
-  - python
-  - staff-scheduling
-  - strands
-  - mcp
-  - agents
-  - dynamodb
-  - fastapi
-  - react
-  - workforce-management
+  - "bedrock"
+  - "python"
+  - "staff-scheduling"
+  - "strands"
+  - "mcp"
+  - "agents"
+  - "dynamodb"
+  - "fastapi"
+  - "react"
+  - "workforce-management"
 technologies:
-  - **Backend**: Python 3.10+, Strands Agents SDK
-  - **Database**: Amazon DynamoDB (7 tables + GSIs)
-  - **AI**: Amazon Bedrock (Claude 3.5 Sonnet) + Knowledge Base
-  - **Vector Search**: Amazon OpenSearch Serverless
-  - **Agent hosting**: Amazon AgentCore
-  - **Storage**: Amazon S3 (Private, encrypted)
-  - **Infrastructure**: AWS CloudFormation (3 templates)
-  - **Observability**: Langfuse and Cloudwatch
-  - **Protocol**: AgentCore Gateway with Model Context Protocol (MCP)
-  - **Frontend**: React, Material UI, WebSockets, Split-screen Layout
+  - "Backend: Python 3.10+, Strands Agents SDK"
+  - "Database: Amazon DynamoDB (7 tables + GSIs)"
+  - "AI: Amazon Bedrock (Claude 3.5 Sonnet) + Knowledge Base"
+  - "Vector Search: Amazon OpenSearch Serverless"
+  - "Agent hosting: Amazon AgentCore"
+  - "Storage: Amazon S3 (Private, encrypted)"
+  - "Infrastructure: AWS CloudFormation (3 templates)"
+  - "Observability: Langfuse and Cloudwatch"
+  - "Protocol: AgentCore Gateway with Model Context Protocol (MCP)"
+  - "Frontend: React, Material UI, WebSockets, Split-screen Layout"
+excerpt_separator: ""
 ---
 
-# StaffCast - AI-Powered Dual-Portal Staff Management System
-
+{% raw %}
 An intelligent staff management system with dual portals (Manager & Staff) that leverages AI agents for roster optimization, policy search, and comprehensive workforce management. Built with Amazon Bedrock, Strands SDK, Amazon AgentCore and Model Context Protocol (MCP).
 
 ## Overview
@@ -170,7 +164,7 @@ This project demonstrates how to build modern dual-portal AI applications with r
 └─────────────────┘    └─────────────────┘
          │                       │  │             
          └───────────┬───────────┘  └──────────┐       
-           │                         │
+                     │                         │
          ┌───────────▼──────────────────────┐  │
          │      AgentCore Gateway.          │  │
          │                                  │  │
@@ -180,7 +174,7 @@ This project demonstrates how to build modern dual-portal AI applications with r
          │ │Control      │ │& Validation  │ │  │
          │ └─────────────┘ └──────────────┘ │  │
          └──────────────────────────────────┘  │
-           │                         │
+                     │                         │
          ┌───────────┘           ┌─────────────┘
          │                       │
          ▼                       ▼
@@ -196,10 +190,10 @@ This project demonstrates how to build modern dual-portal AI applications with r
 │ • Payroll       │    │           │             │
 │ • Training      │    │           ▼             │
 └─────────────────┘    │ ┌─────────────────────┐ │
-             │ │OpenSearch Serverless│ │
-             │ │   Vector Index      │ │
-             │ └─────────────────────┘ │
-             └─────────────────────────┘
+                       │ │OpenSearch Serverless│ │
+                       │ │   Vector Index      │ │
+                       │ └─────────────────────┘ │
+                       └─────────────────────────┘
 ```
 
 ## AgentCore Deployment
@@ -252,8 +246,8 @@ aws cloudformation create-stack \
   --stack-name staffcast-core-dev \
   --template-body file://cloudformation-dynamodb.yml \
   --parameters ParameterKey=Environment,ParameterValue=dev \
-     ParameterKey=ProjectName,ParameterValue=staffcast \
-     ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
+               ParameterKey=ProjectName,ParameterValue=staffcast \
+               ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
   --capabilities CAPABILITY_NAMED_IAM \
   --region ${AWS_DEFAULT_REGION}
 
@@ -274,9 +268,9 @@ aws cloudformation create-stack \
   --stack-name staffcast-opensearch-dev \
   --template-body file://cloudformation-opensearch-collection.yml \
   --parameters ParameterKey=Environment,ParameterValue=dev \
-     ParameterKey=ProjectName,ParameterValue=staffcast \
-     ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
-     ParameterKey=UserArn,ParameterValue=${USER_ARN} \
+               ParameterKey=ProjectName,ParameterValue=staffcast \
+               ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
+               ParameterKey=UserArn,ParameterValue=${USER_ARN} \
   --capabilities CAPABILITY_NAMED_IAM \
   --region ${AWS_DEFAULT_REGION}
 
@@ -290,7 +284,7 @@ aws cloudformation describe-stacks --stack-name staffcast-opensearch-dev --regio
 2. Click on `Collections`
 3. You will see 1 new collection, `staffcast-dev-policies`.
 
-<img src="images/opensearch.png" alt="AgentCore Gateway UI" width="800" />
+<img src="/sample-ai-possibilities/demos/staff-management-with-bedrock-agentcore/images/opensearch.png" alt="AgentCore Gateway UI" width="800" />
 
 **Step 6: Create Vector Index via Python Script**
 ```bash
@@ -311,8 +305,8 @@ aws cloudformation create-stack \
   --stack-name staffcast-staff-dev \
   --template-body file://cloudformation-staff-extensions.yml \
   --parameters ParameterKey=Environment,ParameterValue=dev \
-     ParameterKey=ProjectName,ParameterValue=staffcast \
-     ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
+               ParameterKey=ProjectName,ParameterValue=staffcast \
+               ParameterKey=AWSRegion,ParameterValue=${AWS_DEFAULT_REGION} \
   --capabilities CAPABILITY_NAMED_IAM \
   --region ${AWS_DEFAULT_REGION}
 
@@ -395,8 +389,8 @@ python -c "
 import boto3
 dynamodb = boto3.client('dynamodb', region_name='us-west-2')
 tables = ['staffcast-dev-staff', 'staffcast-dev-rosters', 'staffcast-dev-availability', 
-'staffcast-dev-holidays', 'staffcast-dev-certifications', 
-'staffcast-dev-payroll', 'staffcast-dev-training']
+          'staffcast-dev-holidays', 'staffcast-dev-certifications', 
+          'staffcast-dev-payroll', 'staffcast-dev-training']
 for table in tables:
     response = dynamodb.scan(TableName=table, Select='COUNT')
     print(f'{table}: {response[\"Count\"]} items')
@@ -430,7 +424,7 @@ cd strans-with-agentcore && python deploy_staffcast_gateway.py
 3. Click on your Gateway. In this screen you will see all target attached to the Gateway, Cognito setup and you also have a pannel to configure Log Delivery.
 
 Here is how the console looks like:
-<img src="images/agentcore_gateway.png" alt="AgentCore Gateway UI" width="800" />
+<img src="/sample-ai-possibilities/demos/staff-management-with-bedrock-agentcore/images/agentcore_gateway.png" alt="AgentCore Gateway UI" width="800" />
 
 **Step 14: Configure and AI Agent**
 In this step we are deploying `staffcast_agentcore.py` and `staffcast_staff_agentcore.py`. They will be hosted in different AgentCore Run-time. AgentCore Run-time will scale our agentic solution whenever required. Each agent will have access to a different set tools, some tools coming from our Gateway and others running inside of the agent. Check the agent python script for more details.
@@ -465,7 +459,7 @@ We can also use the AgentCore AWS Console:
 1. Go to the [Amazon AgentCore Console](https://us-west-2.console.aws.amazon.com/bedrock-agentcore/homed)
 2. Click on `Agent Runtime` and select `staffcast_agentcore`
 3. Select `DEFAULT` under `Endpoints` and click on `Test endpoint`. Replace the first line with {"prompt": "show me the roster for tomorrow"}
-<img src="images/agentcore_sandbox.png" alt="AgentCore Sandbox UI" width="800" />
+<img src="/sample-ai-possibilities/demos/staff-management-with-bedrock-agentcore/images/agentcore_sandbox.png" alt="AgentCore Sandbox UI" width="800" />
 
 **Step 17: Start webserver**
 
@@ -481,7 +475,7 @@ npm start
 ```
 You will in your browser:
 
-<img src="images/staffcast-staff-ui.png" alt="StaffCast Staff UI" width="800" />
+<img src="/sample-ai-possibilities/demos/staff-management-with-bedrock-agentcore/images/staffcast-staff-ui.png" alt="StaffCast Staff UI" width="800" />
 
 1. Start second webserver - This is the Manager portal.
 Open a second terminal and run the following commands:
@@ -495,7 +489,7 @@ npm install
 npm start
 ```
 You will see in your browser:
-<img src="images/staffcast-ui.png" alt="StaffCast UI" width="800" />
+<img src="/sample-ai-possibilities/demos/staff-management-with-bedrock-agentcore/images/staffcast-ui.png" alt="StaffCast UI" width="800" />
 
 **Step 18: Tests**
 Test both portals:
@@ -520,7 +514,7 @@ export LANGFUSE_PUBLIC_KEY=""
 export LANGFUSE_HOST=""
 ```
 
-Change your agent code [staffcast_agentcore](./staffcast_agentcore.py) to add the following lines in your Agent definition. Look for the variable `request_agent` and change the code with the following. Notice the new parameter trace_attributes and we have removed the callback_handler parameter:
+Change your agent code [staffcast_agentcore](https://github.com/aws-samples/sample-ai-possibilities/blob/main/demos/staff-management-with-bedrock-agentcore/staffcast_agentcore.py) to add the following lines in your Agent definition. Look for the variable `request_agent` and change the code with the following. Notice the new parameter trace_attributes and we have removed the callback_handler parameter:
 
 
 ```python
@@ -528,7 +522,7 @@ Change your agent code [staffcast_agentcore](./staffcast_agentcore.py) to add th
          import base64
          # Build Basic Auth header.
          LANGFUSE_AUTH = base64.b64encode(
-  f"{os.environ.get('LANGFUSE_PUBLIC_KEY')}:{os.environ.get('LANGFUSE_SECRET_KEY')}".encode()
+            f"{os.environ.get('LANGFUSE_PUBLIC_KEY')}:{os.environ.get('LANGFUSE_SECRET_KEY')}".encode()
          ).decode()
          
          # Configure OpenTelemetry endpoint & headers
@@ -540,17 +534,17 @@ Change your agent code [staffcast_agentcore](./staffcast_agentcore.py) to add th
          user_id = "ADD UNIQUE USER ID"
 
          request_agent = Agent(
-     model=bedrock_model,
-     system_prompt=SYSTEM_PROMPT,
-     tools=[request_client],
-                 trace_attributes={
-                    "session.id": session_id, # Example session ID
-                    "user.id": user_id, # Example user ID
-                    "langfuse.tags": [
-                       "GenAI Academy",
-                       "Observability"
-                    ]
-                 }              
+               model=bedrock_model,
+               system_prompt=SYSTEM_PROMPT,
+               tools=[request_client],
+                           trace_attributes={
+                              "session.id": session_id, # Example session ID
+                              "user.id": user_id, # Example user ID
+                              "langfuse.tags": [
+                                 "GenAI Academy",
+                                 "Observability"
+                              ]
+                           }              
          )
 
 ```
@@ -573,9 +567,9 @@ There are many metrics to measure the LLM against such as ROUGE, BLEU and more. 
 
 Since LangFuse already captured the input and output of your production calls, our evaluation script will need to fetch this data and call the Judge model. The judge model will provide the evaluation for each (or selected) calls. LangFuse allows to store the result of Judge model along with the same trace. 
 
-When you plan to use new models or change your prompts, you can compare these metrics to see which one is giving you the right result for your business. Open the code [evaluation.py](./evaluation.py) and go through the steps. 
+When you plan to use new models or change your prompts, you can compare these metrics to see which one is giving you the right result for your business. Open the code [evaluation.py](https://github.com/aws-samples/sample-ai-possibilities/blob/main/demos/staff-management-with-bedrock-agentcore/evaluation.py) and go through the steps. 
 
-Add the following environment variables for the LLM Judge model and run the [evaluation.py](./evaluation.py)
+Add the following environment variables for the LLM Judge model and run the [evaluation.py](https://github.com/aws-samples/sample-ai-possibilities/blob/main/demos/staff-management-with-bedrock-agentcore/evaluation.py)
 
 ```bash
 
@@ -620,11 +614,11 @@ echo "All StaffCast resources have been cleaned up."
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
 
 ## Notes
 
@@ -634,11 +628,8 @@ This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENS
 - **Image Quality**: Virtual try-on results depend heavily on input image quality - provide clear guidance to users
 - **Regional Availability**: Amazon Nova Canvas and Claude models may not be available in all AWS regions
 - **Rate Limits**: Be aware of Amazon Bedrock model rate limits and implement appropriate retry logic
-
+{% endraw %}
 
 <div class='source-links'>
-  <h3>Full Source Code</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/staff-management-with-bedrock-agentcore' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/staff-management-with-bedrock-agentcore' class='btn btn-primary'>View on GitHub</a>
 </div>

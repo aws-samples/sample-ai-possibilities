@@ -34,18 +34,18 @@ def lambda_handler(event, context):
 
     # Define zone x-ranges based on team side
     if team_side == "HOME":
-        zones = {"defense": (-55, -15), "midfield": (-15, 15), "attack": (15, 52)}
+        zones = {"defense": (-6.5, -1.7), "midfield": (-1.7, 1.7), "attack": (1.7, 6.2)}
     else:
-        zones = {"defense": (15, 55), "midfield": (-15, 15), "attack": (-52, -15)}
+        zones = {"defense": (1.7, 6.5), "midfield": (-1.7, 1.7), "attack": (-6.2, -1.7)}
 
     x_min, x_max = zones.get(zone, zones["midfield"])
-    y_min, y_max = -30, 30
+    y_min, y_max = -3.4, 3.4
 
     # Sample grid points and find the one with max distance from opponents
     best_point = None
     best_score = -1
 
-    step = 5
+    step = 0.6
     x = x_min
     while x <= x_max:
         y = y_min

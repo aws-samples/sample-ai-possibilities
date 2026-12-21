@@ -51,7 +51,7 @@ TACTICAL:
 - RESET: {{}} — clear all overrides for team
 
 ## Field
-- Coordinates: x roughly -55 to +55, y roughly -35 to +35
+- Coordinates: x -6.5 (goal line) to +6.5 (goal line), y -3.5 to +3.5 (touchline to touchline). The pitch is small: about 13 long by 7 across
 - Team 0 (HOME) defends -x, attacks toward +x
 - Team 1 (AWAY) defends +x, attacks toward -x
 

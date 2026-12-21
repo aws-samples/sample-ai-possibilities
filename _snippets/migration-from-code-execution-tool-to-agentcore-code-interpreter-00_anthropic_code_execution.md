@@ -1,42 +1,14 @@
 ---
 title: "00 Anthropic Code Execution"
-date: 2026-10-15
-layout: snippet
-language: python
-description: "00 - Anthropic Code Execution Tool (BEFORE - Reference)
-
-This is the ORIGINAL Anthropic approach. One API call — Claude decides to execute
-code, runs it in a managed container, and returns the answer inline.
-No agentic loop. No tool-use handling. No session management.
-
-This is what we are migrating FROM.
-
-Requirements:
-    pip install anthropic
-
-Usage:
-    export ANTHROPIC_API_KEY=your_key
-    python 00_anthropic_code_execution.py"
+date: 2026-02-18
+description: "00 - Anthropic Code Execution Tool (BEFORE - Reference)"
+layout: "snippet"
+language: "python"
 source_file: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/00_anthropic_code_execution.py"
+excerpt_separator: ""
 ---
 
-# 00 Anthropic Code Execution
-
-00 - Anthropic Code Execution Tool (BEFORE - Reference)
-
-This is the ORIGINAL Anthropic approach. One API call — Claude decides to execute
-code, runs it in a managed container, and returns the answer inline.
-No agentic loop. No tool-use handling. No session management.
-
-This is what we are migrating FROM.
-
-Requirements:
-    pip install anthropic
-
-Usage:
-    export ANTHROPIC_API_KEY=your_key
-    python 00_anthropic_code_execution.py
-
+{% raw %}
 ```python
 """
 00 - Anthropic Code Execution Tool (BEFORE - Reference)
@@ -67,7 +39,7 @@ response = client.beta.messages.create(
     messages=[{
         "role": "user",
         "content": "Calculate the mean and standard deviation of "
-         "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+                   "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
     }],
     tools=[{
         "type": "code_execution_20250825",
@@ -81,11 +53,9 @@ for block in response.content:
         print(block.text)
     elif block.type == "code_execution_tool_result":
         print(f"[Code Output] {block.content}")
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/00_anthropic_code_execution.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/00_anthropic_code_execution.py' class='btn btn-primary'>View on GitHub</a>
 </div>

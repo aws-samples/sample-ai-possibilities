@@ -1,25 +1,22 @@
 ---
 title: "Migration: Anthropic Code Execution Tool to AgentCore Code Interpreter"
-date: 2026-10-15
-description: "This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file."
-layout: snippet
-difficulty: intermediate
+date: 2026-02-18
+description: "This snippet shows how to migrate from the Anthropic API Code Execution tool to Amazon Bedrock + AgentCore Code Interpreter. It provides side-by-side working examples: the original Anthropic approach (one API call, everything handled server-side) and multiple equivalent implementations on AWS."
+layout: "snippet"
+difficulty: "medium"
 source_folder: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter"
-
-tags:
-  - `migration`, `code-interpreter`, `bedrock`, `agentcore`, `anthropic`, `strands`, `prompt-caching`, `claude-code`, `programmatic-tool-calling`
 technologies:
-  - Amazon Bedrock (Claude via Converse API and InvokeModel API)
-  - Amazon Bedrock AgentCore Code Interpreter
-  - Strands Agents SDK
-  - Claude Code CLI (in sandbox)
-  - Bedrock Prompt Caching
-  - Anthropic API (reference only)
-  - Python 3.10+
+  - "Amazon Bedrock (Claude via Converse API and InvokeModel API)"
+  - "Amazon Bedrock AgentCore Code Interpreter"
+  - "Strands Agents SDK"
+  - "Claude Code CLI (in sandbox)"
+  - "Bedrock Prompt Caching"
+  - "Anthropic API (reference only)"
+  - "Python 3.10+"
+excerpt_separator: ""
 ---
 
-# Migration: Anthropic Code Execution Tool to AgentCore Code Interpreter
-
+{% raw %}
 ## Overview
 
 This snippet shows how to migrate from the **Anthropic API Code Execution tool** to **Amazon Bedrock + AgentCore Code Interpreter**. It provides side-by-side working examples: the original Anthropic approach (one API call, everything handled server-side) and multiple equivalent implementations on AWS.
@@ -61,7 +58,7 @@ Intermediate
 | `02_invoke_model_with_code_interpreter.py` | InvokeModel API + AgentCore | Custom agentic loop using native Anthropic Messages format. Easiest to port from existing Anthropic code. |
 | `03_strands_agent_with_code_interpreter.py` | Strands SDK + AgentCore | **RECOMMENDED** — Strands handles the agentic loop automatically. Closest to the Anthropic "one call" simplicity. |
 | `04_code_interpreter_highlevel_api.py` | AgentCore SDK (direct) | Execute code directly without a model. Useful for batch jobs, testing, or when you already know what code to run. |
-| `05_claude_code_in_code_interpreter/` | Claude Code in sandbox | Run Claude Code CLI inside a Code Interpreter sandbox. Requires a custom Code Interpreter with PUBLIC network mode and an IAM execution role. See [05 README](05_claude_code_in_code_interpreter/README.md). |
+| `05_claude_code_in_code_interpreter/` | Claude Code in sandbox | Run Claude Code CLI inside a Code Interpreter sandbox. Requires a custom Code Interpreter with PUBLIC network mode and an IAM execution role. See [05 README](https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/05_claude_code_in_code_interpreter/README.md). |
 | `06_invoke_model_with_caching.py` | InvokeModel + Prompt Caching | Demonstrates Bedrock prompt caching to reduce cost and latency in agentic loops. Uses a regional model ID (required for caching). |
 | `07_programmatic_tool_calling.py` | Programmatic Tool Calling | Demonstrates the programmatic tool calling pattern on Bedrock: pre-loads tools into the sandbox so the model can call multiple tools in a single code execution — reducing round-trips and token usage. |
 
@@ -84,7 +81,7 @@ For **real tool integrations** (APIs, databases, AWS services), use a **custom C
 | Network Mode | Use Case | Setup |
 |---|---|---|
 | Default (no network) | Computation, data analysis, demos | None — works out of the box |
-| PUBLIC + IAM role | Real API calls, DB queries, AWS SDK | Custom Code Interpreter ([setup guide](05_claude_code_in_code_interpreter/README.md)) |
+| PUBLIC + IAM role | Real API calls, DB queries, AWS SDK | Custom Code Interpreter ([setup guide](https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/05_claude_code_in_code_interpreter/README.md)) |
 
 ### Model ID Notes
 
@@ -146,16 +143,13 @@ python run.py <code-interpreter-id> "Your prompt"
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
-
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
+{% endraw %}
 
 <div class='source-links'>
-  <h3>View Source</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter' class='btn btn-primary'>View on GitHub</a>
 </div>

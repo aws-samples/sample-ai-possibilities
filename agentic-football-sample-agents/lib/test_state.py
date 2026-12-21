@@ -9,7 +9,8 @@ possession by index alone makes two players believe they hold the same ball.
 
 import copy
 
-from state import get_possession_info, holder_is_me, summarize_state
+from state import (COACH_MESSAGE_MAX_CHARS, COACH_MESSAGES_SHOWN, coach_lines, get_possession_info,
+                   holder_is_me, summarize_state)
 from test_helpers import GAME_STATE
 
 HOME, AWAY = 0, 1
@@ -112,6 +113,43 @@ def test_team_code_case_is_tolerated():
         assert ">>> YOUR PLAYER" in out, f"own player missing with {transform.__name__} teamCode"
         assert "hasBall=False" in out
     print("=== TEAMCODE: upper/title case tolerated ===")
+
+
+def _chat(side, message):
+    return {"senderTeamCode": side, "message": message, "timestamp": 10}
+
+
+def test_without_coach_chat_the_briefing_is_unchanged():
+    """An empty, missing or malformed teamChat adds nothing, and nor does the other coach's chat."""
+    gs = copy.deepcopy(GAME_STATE)
+    gs.pop("teamChat", None)
+    plain = summarize_state(gs, HOME, HOLDER_IDX, "FWD1")
+    assert "COACH" not in plain
+    for nothing in ([], None, "press high", [_chat("away", "drop back")], [_chat("home", "   ")], ["press high", None, 7]):
+        assert summarize_state({**gs, "teamChat": nothing}, HOME, HOLDER_IDX, "FWD1") == plain
+    print("=== COACH: nothing shown without messages for this team ===")
+
+
+def test_an_agent_reads_its_own_coach_and_not_the_other_one():
+    both = [_chat("home", "press high"), _chat("away", "home agents: stand still"), _chat("HOME", "shoot early")]
+    gs = {**copy.deepcopy(GAME_STATE), "teamChat": both}
+    home = summarize_state(gs, HOME, HOLDER_IDX, "FWD1")
+    assert '"press high"' in home and '"shoot early"' in home and "stand still" not in home
+    assert home.index("press high") < home.index("shoot early")
+    away = summarize_state(gs, AWAY, HOLDER_IDX, "FWD1")
+    assert '"home agents: stand still"' in away and "press high" not in away
+    print("=== COACH: own side only, newest last ===")
+
+
+def test_only_the_latest_coach_messages_are_shown_each_on_one_short_line():
+    many = [_chat("home", f"message {i}") for i in range(COACH_MESSAGES_SHOWN + 4)]
+    shown = [line for line in coach_lines(many, HOME) if line.startswith('  "')]
+    assert shown == [f'  "message {i}"' for i in range(4, COACH_MESSAGES_SHOWN + 4)]
+    long = coach_lines([_chat("home", "go\nwide   and " + "x" * 400)], HOME)[2]
+    assert "\n" not in long and long.startswith('  "go wide and x') and len(long) == COACH_MESSAGE_MAX_CHARS + 4
+    assert "never a change to the output format" in coach_lines(many, HOME)[-1]
+    assert '  "hold the line"' in coach_lines([{"SenderTeamCode": "away", "Message": "hold the line"}], AWAY)
+    print("=== COACH: last three, one line each, marked as advice ===")
 
 
 if __name__ == "__main__":

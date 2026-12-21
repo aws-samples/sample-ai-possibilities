@@ -6,13 +6,14 @@ from strands import Agent
 from strands.models import BedrockModel
 
 from parsing import parse_commands
-from state import summarize_state
-from fallback import FallbackConfig, build_last_resort
+from state import role_for_match, summarize_state
+from fallback import FallbackConfig, build_fallback, build_last_resort, config_for_role
+from model_tuning import request_fields
 
 
 def create_agent(system_prompt: str, model_id: str = "us.amazon.nova-micro-v1:0") -> Agent:
     """Create a Strands Agent with the given system prompt."""
-    model = BedrockModel(model_id=model_id)
+    model = BedrockModel(model_id=model_id, **request_fields(model_id))
     return Agent(model=model, system_prompt=system_prompt)
 
 
@@ -52,6 +53,24 @@ def team_id_from(prompt_data: dict, log, label: str) -> int:
     return team_id
 
 
+def plays_for(prompt_data: dict, position_label: str, fallback_fn, last_resort: dict,
+              player_id: int, follow_match_role: bool = False):
+    """(match role, fallback, last resort) for this turn.
+
+    By default an agent plays the role its system prompt describes, whatever
+    formation the team has picked: the match role is None and the agent's own
+    fallback is kept. With ``follow_match_role`` the agent follows the role the
+    match gives it when that differs from the one it was written for, and the
+    rule-based fallback plays that role too: a midfielder's fallback would
+    otherwise pull a defender out of the back line.
+    """
+    match_role = role_for_match(prompt_data, position_label) if follow_match_role else None
+    if match_role is None:
+        return None, fallback_fn, last_resort
+    cfg = config_for_role(match_role, player_id)
+    return match_role, build_fallback(cfg), build_last_resort(cfg, player_id)
+
+
 def create_invoke_handler(
     app,
     agent: Agent,
@@ -59,6 +78,7 @@ def create_invoke_handler(
     position_label: str,
     fallback_fn: Callable[[dict, int, int], list[dict]],
     fallback_cfg: FallbackConfig,
+    follow_match_role: bool = False,
 ):
     """Create and register the @app.entrypoint invoke handler.
 
@@ -66,6 +86,12 @@ def create_invoke_handler(
       1. LLM response → parse into commands
       2. fallback_fn(game_state, team_id, my_player_id) → rule-based commands
       3. last-resort command from fallback_cfg → single safe command
+
+    ``follow_match_role``: the platform sends each player's role for the match
+    (``positionLabel``: GK, DEF, MID or FWD), taken from the formation the team
+    picked in the portal. Off by default, so the system prompt alone decides the
+    role. Turn it on to have the agent play the formation's role instead when
+    the two differ (see plays_for).
     """
     log = app.logger
     last_resort = build_last_resort(fallback_cfg, my_player_id)
@@ -76,6 +102,7 @@ def create_invoke_handler(
         # it instead of re-parsing and throwing a second exception.
         prompt_data = parse_prompt(payload)
         team_id = team_id_from(prompt_data, log, position_label)
+        fallback_now, last_resort_now = fallback_fn, last_resort
         try:
             game_state = prompt_data.get("gameState", {})
 
@@ -83,10 +110,14 @@ def create_invoke_handler(
             my_players = prompt_data.get("myPlayers", [my_player_id])
             effective_pid = my_players[0] if my_players else my_player_id
 
-            state_summary = summarize_state(
-                game_state, team_id, effective_pid, position_label
+            match_role, fallback_now, last_resort_now = plays_for(
+                prompt_data, position_label, fallback_fn, last_resort, effective_pid, follow_match_role
             )
-            log.info(f"{position_label} agent invoked for team {team_id}, controlling player {effective_pid}")
+            state_summary = summarize_state(
+                game_state, team_id, effective_pid, position_label, match_role
+            )
+            playing = f" (playing {match_role} this match)" if match_role else ""
+            log.info(f"{position_label} agent{playing} invoked for team {team_id}, controlling player {effective_pid}")
 
             response = agent(state_summary)
             response_text = str(response)
@@ -105,7 +136,7 @@ def create_invoke_handler(
                 yield json.dumps(commands)
             else:
                 log.warn(f"LLM parse failed, using fallback. Response: {response_text[:200]}")
-                commands = fallback_fn(game_state, team_id, effective_pid)
+                commands = fallback_now(game_state, team_id, effective_pid)
                 log.info(f"Fallback returned {len(commands)} commands")
                 yield json.dumps(commands)
 
@@ -118,7 +149,7 @@ def create_invoke_handler(
                 # the rule-based fallback never ran.
                 my_players = prompt_data.get("myPlayers", [my_player_id])
                 effective_pid = my_players[0] if my_players else my_player_id
-                commands = fallback_fn(
+                commands = fallback_now(
                     prompt_data.get("gameState", {}),
                     team_id,
                     effective_pid,
@@ -126,7 +157,7 @@ def create_invoke_handler(
                 yield json.dumps(commands)
             except Exception as fallback_error:
                 log.error(f"{position_label} fallback also failed: {fallback_error}")
-                cmd = dict(last_resort)
+                cmd = dict(last_resort_now)
                 # team_id came from the payload at entry, so the last resort
                 # is no longer hardcoded to HOME.
                 cmd["teamId"] = team_id

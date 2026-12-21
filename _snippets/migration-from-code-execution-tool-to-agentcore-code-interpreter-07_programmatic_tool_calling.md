@@ -1,128 +1,14 @@
 ---
 title: "07 Programmatic Tool Calling"
-date: 2026-10-15
-layout: snippet
-language: python
-description: "07 - Programmatic Tool Calling Pattern with AgentCore Code Interpreter
-
-Demonstrates the programmatic tool calling pattern on Bedrock: reduced
-round-trips, data processed in code, and only summaries returned to the
-model's context window.
-
-Instead of one model round-trip per tool call:
-
-  Traditional:  Model → tool_A → Model → tool_B → Model → tool_C → Model
-  Programmatic: Model → code(tool_A, tool_B, tool_C) → Model
-
-How it works:
-  1. Pre-load your tool functions into the Code Interpreter sandbox session
-  2. Tell the model which functions are available (via system prompt)
-  3. Model writes Python that calls the tools and processes results
-  4. One code execution replaces multiple tool round-trips
-
-Architectural note — Anthropic vs. this pattern:
-  Anthropic's managed PTC uses a pause-and-resume mechanism: the code container
-  pauses when a tool is called, dispatches execution back to YOUR application,
-  then resumes with the result. Tools run client-side.
-
-  This pattern pre-loads tool functions INTO the sandbox so they execute directly
-  inside it. The efficiency outcome is the same (fewer round-trips, data filtering
-  in code, only processed results reach the model), but the tools run in the
-  sandbox rather than being dispatched to the client.
-
-  Both approaches keep intermediate tool results OUT of the model's context —
-  only the final printed output is returned.
-
-Network modes and real tools:
-  This example uses the default sandbox (aws.codeinterpreter.v1) with static
-  data — no network needed. In production, you have two options:
-
-  - DEFAULT (no network): Tools must be self-contained (static data, local
-    computation). Good for demos, testing, and data processing.
-
-  - PUBLIC network mode (custom Code Interpreter): Tools can make real HTTP
-    requests, AWS SDK calls, and database queries directly from inside the
-    sandbox. Combined with an IAM execution role for credentials, your
-    pre-loaded functions can call real services, process the results in code,
-    and return only the summary to the model.
-    See 05_claude_code_in_code_interpreter/ for setup.
-
-  Example of a real tool in PUBLIC mode:
-    def get_weather(city: str) -> dict:
-        resp = requests.get(f"https://api.weather.com/v1/current?city={city}")
-        return resp.json()
-
-NOTE: This pattern works with any API — InvokeModel (shown here), Converse API,
-or Strands Agents. The core idea (pre-load tools, model writes code) is the same.
-
-Requirements:
-    pip install boto3 bedrock-agentcore
-
-Usage:
-    python 07_programmatic_tool_calling.py"
+date: 2026-02-18
+description: "07 - Programmatic Tool Calling Pattern with AgentCore Code Interpreter"
+layout: "snippet"
+language: "python"
 source_file: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/07_programmatic_tool_calling.py"
+excerpt_separator: ""
 ---
 
-# 07 Programmatic Tool Calling
-
-07 - Programmatic Tool Calling Pattern with AgentCore Code Interpreter
-
-Demonstrates the programmatic tool calling pattern on Bedrock: reduced
-round-trips, data processed in code, and only summaries returned to the
-model's context window.
-
-Instead of one model round-trip per tool call:
-
-  Traditional:  Model → tool_A → Model → tool_B → Model → tool_C → Model
-  Programmatic: Model → code(tool_A, tool_B, tool_C) → Model
-
-How it works:
-  1. Pre-load your tool functions into the Code Interpreter sandbox session
-  2. Tell the model which functions are available (via system prompt)
-  3. Model writes Python that calls the tools and processes results
-  4. One code execution replaces multiple tool round-trips
-
-Architectural note — Anthropic vs. this pattern:
-  Anthropic's managed PTC uses a pause-and-resume mechanism: the code container
-  pauses when a tool is called, dispatches execution back to YOUR application,
-  then resumes with the result. Tools run client-side.
-
-  This pattern pre-loads tool functions INTO the sandbox so they execute directly
-  inside it. The efficiency outcome is the same (fewer round-trips, data filtering
-  in code, only processed results reach the model), but the tools run in the
-  sandbox rather than being dispatched to the client.
-
-  Both approaches keep intermediate tool results OUT of the model's context —
-  only the final printed output is returned.
-
-Network modes and real tools:
-  This example uses the default sandbox (aws.codeinterpreter.v1) with static
-  data — no network needed. In production, you have two options:
-
-  - DEFAULT (no network): Tools must be self-contained (static data, local
-    computation). Good for demos, testing, and data processing.
-
-  - PUBLIC network mode (custom Code Interpreter): Tools can make real HTTP
-    requests, AWS SDK calls, and database queries directly from inside the
-    sandbox. Combined with an IAM execution role for credentials, your
-    pre-loaded functions can call real services, process the results in code,
-    and return only the summary to the model.
-    See 05_claude_code_in_code_interpreter/ for setup.
-
-  Example of a real tool in PUBLIC mode:
-    def get_weather(city: str) -> dict:
-        resp = requests.get(f"https://api.weather.com/v1/current?city={city}")
-        return resp.json()
-
-NOTE: This pattern works with any API — InvokeModel (shown here), Converse API,
-or Strands Agents. The core idea (pre-load tools, model writes code) is the same.
-
-Requirements:
-    pip install boto3 bedrock-agentcore
-
-Usage:
-    python 07_programmatic_tool_calling.py
-
+{% raw %}
 ```python
 """
 07 - Programmatic Tool Calling Pattern with AgentCore Code Interpreter
@@ -271,10 +157,10 @@ TOOLS = [{
     "input_schema": {
         "type": "object",
         "properties": {
-  "code": {
-      "type": "string",
-      "description": "Python code to execute"
-  }
+            "code": {
+                "type": "string",
+                "description": "Python code to execute"
+            }
         },
         "required": ["code"]
     }
@@ -292,9 +178,9 @@ def execute_code(code: str, session_id: str) -> str:
     parts = []
     for event in response["stream"]:
         if "result" in event:
-  for item in event["result"].get("content", []):
-      if item["type"] == "text":
-          parts.append(item["text"])
+            for item in event["result"].get("content", []):
+                if item["type"] == "text":
+                    parts.append(item["text"])
     return "\n".join(parts)
 
 
@@ -312,18 +198,18 @@ def ask(user_message: str, session_id: str) -> dict:
         round_trips += 1
 
         request_body = {
-  "anthropic_version": "bedrock-2023-05-31",
-  "max_tokens": 4096,
-  "system": [{"type": "text", "text": SYSTEM_PROMPT}],
-  "messages": messages,
-  "tools": TOOLS,
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 4096,
+            "system": [{"type": "text", "text": SYSTEM_PROMPT}],
+            "messages": messages,
+            "tools": TOOLS,
         }
 
         response = bedrock.invoke_model(
-  modelId=MODEL_ID,
-  body=json.dumps(request_body),
-  contentType="application/json",
-  accept="application/json",
+            modelId=MODEL_ID,
+            body=json.dumps(request_body),
+            contentType="application/json",
+            accept="application/json",
         )
 
         result = json.loads(response["body"].read())
@@ -331,23 +217,23 @@ def ask(user_message: str, session_id: str) -> dict:
 
         # Done — no more tool calls
         if result["stop_reason"] != "tool_use":
-  answer = "\n".join(
-      b["text"] for b in result["content"] if b["type"] == "text"
-  )
-  return {"answer": answer, "round_trips": round_trips}
+            answer = "\n".join(
+                b["text"] for b in result["content"] if b["type"] == "text"
+            )
+            return {"answer": answer, "round_trips": round_trips}
 
         # Execute tool calls
         tool_results = []
         for block in result["content"]:
-  if block["type"] == "tool_use":
-      print(f"  [Executing code block...]")
-      output = execute_code(block["input"]["code"], session_id)
-      print(f"  [Output: {output[:150]}...]")
-      tool_results.append({
-          "type": "tool_result",
-          "tool_use_id": block["id"],
-          "content": [{"type": "text", "text": output}],
-      })
+            if block["type"] == "tool_use":
+                print(f"  [Executing code block...]")
+                output = execute_code(block["input"]["code"], session_id)
+                print(f"  [Output: {output[:150]}...]")
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block["id"],
+                    "content": [{"type": "text", "text": output}],
+                })
 
         messages.append({"role": "user", "content": tool_results})
 
@@ -384,9 +270,9 @@ def main():
         #   = 2 model round-trips
         #
         query = (
-  "Compare all 5 cities across weather, population, and cost of living. "
-  "Which city has the best combination of warm weather, large metro area, "
-  "and affordable rent? Rank them."
+            "Compare all 5 cities across weather, population, and cost of living. "
+            "Which city has the best combination of warm weather, large metro area, "
+            "and affordable rent? Rank them."
         )
         print(f"\n--- Query ---\n{query}\n")
 
@@ -400,19 +286,17 @@ def main():
 
     finally:
         agentcore.stop_code_interpreter_session(
-  codeInterpreterIdentifier="aws.codeinterpreter.v1",
-  sessionId=session_id,
+            codeInterpreterIdentifier="aws.codeinterpreter.v1",
+            sessionId=session_id,
         )
         print(f"\nSession stopped: {session_id}")
 
 
 if __name__ == "__main__":
     main()
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/07_programmatic_tool_calling.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/07_programmatic_tool_calling.py' class='btn btn-primary'>View on GitHub</a>
 </div>

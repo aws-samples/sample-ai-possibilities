@@ -1,32 +1,31 @@
 ---
 title: "Health Guide Assistant: Amazon Nova Sonic with Amazon Bedrock Knowledge Bases"
-date: 2026-10-15
-description: "**This project is for educational purposes and not designed for production use.**"
-layout: demo
-difficulty: medium
+date: 2025-06-18
+description: "This project demonstrates how to build an intelligent conversational health assistant by integrating Amazon Nova Sonic model with Amazon Bedrock Knowledge Base."
+layout: "demo"
+difficulty: "medium"
 source_folder: "demos/health-voice-ai-agent-websocket-nodejs"
-
 tags:
-  - bedrock
-  - demo
-  - voice-agent
-  - speech-to-speech
-  - agents
-  - real-time-data
-  - javascript
-  - health
+  - "bedrock"
+  - "demo"
+  - "voice-agent"
+  - "speech-to-speech"
+  - "agents"
+  - "real-time-data"
+  - "javascript"
+  - "health"
 technologies:
-  - Node.js v16+
-  - Amazon Bedrock
-  - Amazon Bedrock Knowledge Bases
-  - Amazon Nova Sonic
-  - Javascript
-  - WebSockets
-  - CSS
+  - "Node.js v16+"
+  - "Amazon Bedrock"
+  - "Amazon Bedrock Knowledge Bases"
+  - "Amazon Nova Sonic"
+  - "Javascript"
+  - "WebSockets"
+  - "CSS"
+excerpt_separator: ""
 ---
 
-# Health Guide Assistant: Amazon Nova Sonic with Amazon Bedrock Knowledge Bases
-
+{% raw %}
 Health Guide AI Voice Agent using Amazon Nova Sonic with Amazon Bedrock Knowledge Bases.
 
 ## Overview
@@ -67,7 +66,7 @@ Medium
 
 ## Solution Design
 
-![Architecture](images/solution_design.png)
+![Architecture](/sample-ai-possibilities/demos/health-voice-ai-agent-websocket-nodejs/images/solution_design.png)
 
 ### Architecture Overview
 
@@ -127,7 +126,7 @@ This is not a production application, therefore keep in mind the following:
 
 ## Application Interface
 
-![Health Guide Assistant UI](images/ui.png)
+![Health Guide Assistant UI](/sample-ai-possibilities/demos/health-voice-ai-agent-websocket-nodejs/images/ui.png)
 
 The application features a modern, intuitive interface with:
 - **Real-time chat interface** with speech-to-text capabilities
@@ -193,9 +192,9 @@ The agent maintains conversation context across tool calls and provides natural,
 
 ```
 User Speech → Amazon Nova Sonic → Safety Check → Tool Use Detection → Bedrock KB Query → 
-                             ↓                                         ↓
-                     Emergency Response                            Vector DB
-                             ↓                                         ↓
+                                       ↓                                         ↓
+                               Emergency Response                            Vector DB
+                                       ↓                                         ↓
 User ← Audio Output ← Amazon Nova Sonic ← Safety Response ← Retrieved Health Context
 ```
 
@@ -271,57 +270,57 @@ Create an IAM policy with these permissions:
     "Version": "2012-10-17",
     "Statement": [
         {
-  "Sid": "BedrockModelAccess",
-  "Effect": "Allow",
-  "Action": [
-      "bedrock:InvokeModel",
-      "bedrock:InvokeModelWithResponseStream"
-  ],
-  "Resource": [
-      "arn:aws:bedrock:*:*:foundation-model/amazon.nova-sonic-v1:0"
-  ]
+            "Sid": "BedrockModelAccess",
+            "Effect": "Allow",
+            "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream"
+            ],
+            "Resource": [
+                "arn:aws:bedrock:*:*:foundation-model/amazon.nova-sonic-v1:0"
+            ]
         },
         {
-  "Sid": "BedrockKnowledgeBaseAccess",
-  "Effect": "Allow",
-  "Action": [
-      "bedrock:Retrieve",
-      "bedrock:RetrieveAndGenerate"
-  ],
-  "Resource": [
-      "arn:aws:bedrock:*:*:knowledge-base/*"
-  ]
+            "Sid": "BedrockKnowledgeBaseAccess",
+            "Effect": "Allow",
+            "Action": [
+                "bedrock:Retrieve",
+                "bedrock:RetrieveAndGenerate"
+            ],
+            "Resource": [
+                "arn:aws:bedrock:*:*:knowledge-base/*"
+            ]
         },
         {
-  "Sid": "BedrockAgentRuntimeAccess",
-  "Effect": "Allow",
-  "Action": [
-      "bedrock-agent-runtime:Retrieve",
-      "bedrock-agent-runtime:RetrieveAndGenerate"
-  ],
-  "Resource": "*"
+            "Sid": "BedrockAgentRuntimeAccess",
+            "Effect": "Allow",
+            "Action": [
+                "bedrock-agent-runtime:Retrieve",
+                "bedrock-agent-runtime:RetrieveAndGenerate"
+            ],
+            "Resource": "*"
         },
         {
-  "Sid": "S3KnowledgeBaseAccess",
-  "Effect": "Allow",
-  "Action": [
-      "s3:GetObject",
-      "s3:ListBucket"
-  ],
-  "Resource": [
-      "arn:aws:s3:::your-kb-bucket-name",
-      "arn:aws:s3:::your-kb-bucket-name/*"
-  ]
+            "Sid": "S3KnowledgeBaseAccess",
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:ListBucket"
+            ],
+            "Resource": [
+                "arn:aws:s3:::your-kb-bucket-name",
+                "arn:aws:s3:::your-kb-bucket-name/*"
+            ]
         },
         {
-  "Sid": "OpenSearchServerlessAccess",
-  "Effect": "Allow",
-  "Action": [
-      "aoss:APIAccessAll"
-  ],
-  "Resource": [
-      "arn:aws:aoss:*:*:collection/*"
-  ]
+            "Sid": "OpenSearchServerlessAccess",
+            "Effect": "Allow",
+            "Action": [
+                "aoss:APIAccessAll"
+            ],
+            "Resource": [
+                "arn:aws:aoss:*:*:collection/*"
+            ]
         }
     ]
 }
@@ -713,13 +712,13 @@ Available voice options: `tiffany`, `amy` and `matthew`.
 
 ```ascii
 User Health Question → Browser → Server → AI Agent → Tool Selection & Orchestration
-                                   ↓              ↓
-                          Safety Check    Knowledge Base Query
-                                   ↓              ↓
-                          Emergency Check   Amazon Nova Sonic
-                                   ↓              ↓
-                          Tool Execution    Response Generation
-                                   ↓              ↓
+                                             ↓              ↓
+                                    Safety Check    Knowledge Base Query
+                                             ↓              ↓
+                                    Emergency Check   Amazon Nova Sonic
+                                             ↓              ↓
+                                    Tool Execution    Response Generation
+                                             ↓              ↓
          Audio Response ← Browser ← Server ← Generated Response + Disclaimers
 ```
 
@@ -734,18 +733,15 @@ User Health Question → Browser → Server → AI Agent → Tool Selection & Or
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
 
 **This project is for educational purposes and not designed for production use.**
-
+{% endraw %}
 
 <div class='source-links'>
-  <h3>Full Source Code</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/health-voice-ai-agent-websocket-nodejs' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/health-voice-ai-agent-websocket-nodejs' class='btn btn-primary'>View on GitHub</a>
 </div>

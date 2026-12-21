@@ -33,15 +33,15 @@ class FallbackConfig:
     default_x_ref: str = "my_goal"
     """'my_goal' or 'opp_goal' — which goal x to multiply."""
     default_y: float | str = 0
-    """Fixed y, or 'track_ball' to follow ball y * 0.5 (clamped ±10)."""
+    """Fixed y, or 'track_ball' to follow ball y * 0.5 (clamped to TRACK_BALL_Y_LIMIT)."""
 
     # Pressing
-    press_distance: float = 20.0
+    press_distance: float = 2.3
     press_intensity: float = 0.7
     press_duration: int = 3
 
     # Shoot threshold (distance to opp goal)
-    shoot_threshold: float = 25.0
+    shoot_threshold: float = 3.0
     shoot_aim: str = "TR"
     shoot_power: float = 0.9
 
@@ -75,7 +75,15 @@ class FallbackConfig:
 
 # ---------------------------------------------------------------------------
 # Pre-built configs for each position
+#
+# All distances below are in pitch units, where the pitch runs x -6.5..+6.5 and
+# y -3.5..+3.5 (see state.GOAL_LINE_X / TOUCHLINE_Y). The *_x_factor values are
+# fractions of a goal x, so they rescale on their own.
 # ---------------------------------------------------------------------------
+
+# Clamp for 'track_ball' — half the pitch width, so the keeper shuffles with the
+# ball without ever being pulled off the goal area.
+TRACK_BALL_Y_LIMIT = 1.8
 
 GK_CONFIG = FallbackConfig(
     possession_action="GK_DISTRIBUTE",
@@ -88,7 +96,7 @@ DEF_CONFIG = FallbackConfig(
     possession_action="PASS",
     pass_exclude_ids=[0],  # don't pass back to GK
     default_x_factor=0.6, default_x_ref="my_goal", default_y=0,
-    mark_threshold=30.0, mark_tightness="TIGHT",
+    mark_threshold=3.5, mark_tightness="TIGHT",
     default_stance=2,
     last_resort_command_type="SET_STANCE", last_resort_params={"stance": 2},
 )
@@ -96,8 +104,8 @@ DEF_CONFIG = FallbackConfig(
 MID_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_PASS",
     default_x_factor=0.5, default_x_ref="ball_x", default_y="track_ball_30",
-    press_distance=20.0, press_intensity=0.6,
-    shoot_threshold=25.0, shoot_aim="TR", shoot_power=0.8,
+    press_distance=2.3, press_intensity=0.6,
+    shoot_threshold=3.0, shoot_aim="TR", shoot_power=0.8,
     default_stance=0,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.5},
     last_resort_duration=3,
@@ -105,10 +113,10 @@ MID_CONFIG = FallbackConfig(
 
 FWD1_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_ADVANCE",
-    advance_x_factor=0.6, advance_y=-8, advance_sprint=True,
-    support_x_factor=0.5, support_y=-10, support_sprint=True,
-    default_x_factor=0.4, default_x_ref="opp_goal", default_y=-8,
-    press_distance=20.0, press_intensity=0.7,
+    advance_x_factor=0.6, advance_y=-0.9, advance_sprint=True,
+    support_x_factor=0.5, support_y=-1.2, support_sprint=True,
+    default_x_factor=0.4, default_x_ref="opp_goal", default_y=-0.9,
+    press_distance=2.3, press_intensity=0.7,
     shoot_aim="TR", shoot_power=0.9,
     default_stance=1,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.6},
@@ -117,15 +125,26 @@ FWD1_CONFIG = FallbackConfig(
 
 FWD2_CONFIG = FallbackConfig(
     possession_action="SHOOT_OR_ADVANCE",
-    advance_x_factor=0.6, advance_y=8, advance_sprint=True,
-    support_x_factor=0.5, support_y=10, support_sprint=True,
-    default_x_factor=0.4, default_x_ref="opp_goal", default_y=8,
-    press_distance=20.0, press_intensity=0.7,
+    advance_x_factor=0.6, advance_y=0.9, advance_sprint=True,
+    support_x_factor=0.5, support_y=1.2, support_sprint=True,
+    default_x_factor=0.4, default_x_ref="opp_goal", default_y=0.9,
+    press_distance=2.3, press_intensity=0.7,
     shoot_aim="BL", shoot_power=0.9,
     default_stance=1,
     last_resort_command_type="PRESS_BALL", last_resort_params={"intensity": 0.6},
     last_resort_duration=3,
 )
+
+
+def config_for_role(role: str, slot: int) -> FallbackConfig:
+    """Fallback play for a match role (GK, DEF, MID or FWD).
+
+    Forwards take a flank each by squad slot, so two of them do not stand on
+    the same spot.
+    """
+    if role == "FWD":
+        return FWD1_CONFIG if slot % 2 else FWD2_CONFIG
+    return {"GK": GK_CONFIG, "DEF": DEF_CONFIG, "MID": MID_CONFIG}[role]
 
 
 # ---------------------------------------------------------------------------
@@ -266,7 +285,7 @@ def _default_pos(cfg, my_goal_x, opp_goal_x, ball_pos):
         tx = 0
 
     if cfg.default_y == "track_ball":
-        ty = max(-10, min(10, ball_pos.get("y", 0) * 0.5))
+        ty = max(-TRACK_BALL_Y_LIMIT, min(TRACK_BALL_Y_LIMIT, ball_pos.get("y", 0) * 0.5))
     elif cfg.default_y == "track_ball_30":
         ty = ball_pos.get("y", 0) * 0.3
     else:

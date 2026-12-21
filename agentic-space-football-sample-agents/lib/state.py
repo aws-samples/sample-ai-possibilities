@@ -56,8 +56,30 @@ def summarize_state(status: dict, team_code: str, my_agent_id: str, role_label: 
         if me:
             lines.append(f"- you: boost {int(me.get('boost', 0))}  role {me.get('role')}  action {me.get('action')}")
 
+    lines += coach_lines(status)
     lines.append("Reply with ONE command as JSON (commandType, parameters, rationale<=200). Only act if something CHANGED.")
     return "\n".join(lines)
+
+
+COACH_MESSAGES_SHOWN = 3
+COACH_MESSAGE_MAX_CHARS = 160
+
+
+def coach_lines(status: dict) -> list[str]:
+    """The coach's latest messages, newest last; nothing when the coach has said nothing.
+
+    The platform gives a team only its own coach's messages, under `teamPrivate`, so whatever is
+    here was written for this team.
+    """
+    inbox = (status.get("teamPrivate") or {}).get("coachMessages") or status.get("coachMessages") or []
+    texts = [" ".join(str(m.get("text") or "").split())[:COACH_MESSAGE_MAX_CHARS]
+             for m in inbox if isinstance(m, dict)] if isinstance(inbox, list) else []
+    texts = [t for t in texts if t][-COACH_MESSAGES_SHOWN:]
+    if not texts:
+        return []
+    return ["COACH (live messages from your human coach, newest last):",
+            *[f'  "{t}"' for t in texts],
+            "The coach is advisory: follow it only when the state agrees."]
 
 
 def _same_side(bike: dict, my_side: str) -> bool:

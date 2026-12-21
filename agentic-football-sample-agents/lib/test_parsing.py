@@ -116,8 +116,8 @@ def test_move_to_still_clamped():
     cmds = parse_commands(
         '[{"commandType":"MOVE_TO","parameters":{"target_x":900,"target_y":-900}}]',
         TEAM_ID, MY_PLAYER_ID)
-    assert cmds[0]["parameters"]["target_x"] == 55
-    assert cmds[0]["parameters"]["target_y"] == -35
+    assert cmds[0]["parameters"]["target_x"] == 6.5
+    assert cmds[0]["parameters"]["target_y"] == -3.5
 
 
 def test_bracket_in_prose_does_not_eat_the_command():
@@ -158,6 +158,60 @@ def test_nested_array_inside_a_command_survives():
     assert len(cmds) == 1
     assert cmds[0]["parameters"]["path"] == [1, 2]
     print("=== NESTED ARRAY: preserved ===")
+
+
+# --- brackets that do not balance: a brace closed too many after `parameters` ---------------------
+
+SHOOT = {"commandType": "SHOOT", "parameters": {"aim_location": "BR", "power": 0.8}, "teamId": 0, "playerId": 4}
+
+
+def test_a_brace_closed_too_early_before_duration_still_yields_the_command():
+    raw = '[{"commandType":"SHOOT","playerId":4,"parameters":{"aim_location":"BR","power":0.8}},"duration":0}]'
+    assert parse_commands(raw, 0, 4) == [{**SHOOT, "duration": 0}]
+    print("=== UNBALANCED: early brace before duration recovered ===")
+
+
+def test_three_closing_braces_and_no_bracket_still_yield_the_command():
+    raw = '[{"commandType":"SHOOT","playerId":4,"parameters":{"aim_location":"BR","power":0.8}}}'
+    assert parse_commands(raw, 0, 4) == [SHOOT]
+    fenced = '```json\n[{"commandType":"MOVE_TO","playerId":4,"duration":0,"parameters":{"target_x":4.0,"target_y":1.5,"sprint":true}}}\n```'
+    assert parse_commands(fenced, 0, 4) == [{
+        "commandType": "MOVE_TO", "duration": 0, "parameters": {"target_x": 4.0, "target_y": 1.5, "sprint": True},
+        "teamId": 0, "playerId": 4}]
+    print("=== UNBALANCED: extra brace, no closing bracket recovered ===")
+
+
+def test_a_salvaged_command_is_reported_as_recovered_and_gets_the_usual_checks():
+    seen = []
+    raw = '[{"commandType":"MOVE_TO","playerId":9,"parameters":{"target_x":900,"target_y":0.5,"sprint":True}}},"duration":2.5}]'
+    cmds = parse_commands(raw, 1, 3, seen.append)
+    assert seen == [raw]
+    assert cmds == [{"commandType": "MOVE_TO", "parameters": {"target_x": 6.5, "target_y": 0.5, "sprint": True},
+                     "duration": 2.5, "teamId": 1, "playerId": 3}]
+    print("=== UNBALANCED: recovered command is clamped, tagged and reported ===")
+
+
+def test_braces_inside_a_string_do_not_end_the_parameters():
+    raw = '[{"commandType":"PASS","parameters":{"type":"GROUND","note":"a } and a \\" in here","target_player_id":2}}}'
+    assert parse_commands(raw, 0, 1)[0]["parameters"] == {"type": "GROUND", "note": 'a } and a " in here', "target_player_id": 2}
+    assert parse_commands('[{"commandType":"RESET"}}', 0, 2) == [{"commandType": "RESET", "teamId": 0, "playerId": 2}]
+    print("=== UNBALANCED: string braces ignored, bare command recovered ===")
+
+
+def test_nothing_is_guessed_when_the_parameters_cannot_be_read_or_the_command_is_unknown():
+    assert parse_commands('[{"commandType":"SHOOT","parameters":{"aim_location":"BR","power":', 0, 4) == []
+    assert parse_commands('[{"commandType":"SHOOT","parameters":{aim BR}}}', 0, 4) == []
+    assert parse_commands('[{"commandType":"FLY","parameters":{"x":1}}}', 0, 4) == []
+    assert parse_commands('{"parameters":{"x":1}}}', 0, 4) == []
+    print("=== UNBALANCED: unreadable or unknown commands are not guessed ===")
+
+
+def test_a_reply_that_parses_is_never_salvaged():
+    seen = []
+    raw = '[{"commandType":"SHOOT","playerId":4,"parameters":{"aim_location":"BR","power":0.8},"duration":0}]'
+    assert parse_commands(raw, 0, 4, seen.append) == [{**SHOOT, "duration": 0}]
+    assert seen == []
+    print("=== UNBALANCED: valid replies untouched ===")
 
 
 if __name__ == "__main__":

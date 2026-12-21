@@ -1,22 +1,14 @@
 ---
 title: "03 Invoke Model Anthropic Native"
 date: 2026-10-15
-layout: snippet
-language: python
-description: "Structured output via InvokeModel, using Anthropic's native output_config field.
-
-Anthropic-only, same mechanism as 02_converse_anthropic_native.py but sent
-directly in the InvokeModel request body (the Anthropic Messages shape)."
+description: "Structured output via InvokeModel, using Anthropic's native output_config field."
+layout: "snippet"
+language: "python"
 source_file: "snippets/structured-output-bedrock/03_invoke_model_anthropic_native.py"
+excerpt_separator: ""
 ---
 
-# 03 Invoke Model Anthropic Native
-
-Structured output via InvokeModel, using Anthropic's native output_config field.
-
-Anthropic-only, same mechanism as 02_converse_anthropic_native.py but sent
-directly in the InvokeModel request body (the Anthropic Messages shape).
-
+{% raw %}
 ```python
 """Structured output via InvokeModel, using Anthropic's native output_config field.
 
@@ -51,11 +43,9 @@ result = json.loads(response["body"].read())
 text = result["content"][0]["text"]
 print(text)
 print(json.loads(text))
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/structured-output-bedrock/03_invoke_model_anthropic_native.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/structured-output-bedrock/03_invoke_model_anthropic_native.py' class='btn btn-primary'>View on GitHub</a>
 </div>

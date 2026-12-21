@@ -1,41 +1,57 @@
 ---
 title: "AI Unicorn Wardrobe: AI Agent with Strands SDK and Amazon Nova Canvas Virtual Try On"
-date: 2026-10-15
-description: "- **Educational Purpose**: This project demonstrates AI integration patterns and is not production-ready
-- **Model Access**: Ensure your AWS account has access to Claude 3.5 Sonnet and Nova Canvas in your region
-- **Cost Management**: Monitor usage of Bedrock models and S3 storage - implement cost controls for production
-- **Image Quality**: Virtual try-on results depend heavily on input image quality - provide clear guidance to users
-- **Regional Availability**: Amazon Nova Canvas and Claude models may not be available in all AWS regions
-- **Rate Limits**: Be aware of Amazon Bedrock model rate limits and implement appropriate retry logic"
-layout: demo
-difficulty: advanced
+date: 2025-07-13
+description: "This comprehensive demo showcases the integration of multiple cutting-edge AWS AI services to create a magical fashion assistant powered by unicorn technology."
+layout: "demo"
+difficulty: "advanced"
 source_folder: "demos/ai-wardrobe-ai-agent-with-strands-and-canvas-virtual-try-on"
-
 tags:
-  - bedrock
-  - claude-3.5-sonnet
-  - nova-canvas
-  - python
-  - react
-  - typescript
-  - strands-sdk
-  - mcp
-  - virtual-try-on
-  - fashion-tech
-  - multi-modal-ai
-  - computer-vision
-  - conversational-ai
-  - real-time-chat
-  - image-generation
-  - aws-ai-services
-  - fastapi
-  - websockets
-  - tailwindcss
-  - framer-motion
+  - "bedrock"
+  - "claude-3.5-sonnet"
+  - "nova-canvas"
+  - "python"
+  - "react"
+  - "typescript"
+  - "strands-sdk"
+  - "mcp"
+  - "virtual-try-on"
+  - "fashion-tech"
+  - "multi-modal-ai"
+  - "computer-vision"
+  - "conversational-ai"
+  - "real-time-chat"
+  - "image-generation"
+  - "aws-ai-services"
+  - "fastapi"
+  - "websockets"
+  - "tailwindcss"
+  - "framer-motion"
+technologies:
+  - "Python 3.11+ - Core runtime environment"
+  - "FastAPI - High-performance web framework with automatic OpenAPI documentation"
+  - "WebSockets - Real-time bidirectional communication for chat interface"
+  - "Strands Agents SDK - Advanced conversational AI agent framework"
+  - "Model Context Protocol (MCP) - Tool integration and function calling"
+  - "AWS SDK (boto3) - Native AWS service integration"
+  - "Amazon Bedrock Claude 3.5 Sonnet - Advanced language understanding and generation"
+  - "Amazon Nova Canvas - Cutting-edge image generation and virtual try-on"
+  - "Claude Vision - Intelligent image analysis and clothing attribute extraction"
+  - "Multi-modal AI Pipeline - Seamless text and image processing"
+  - "React 19 with TypeScript - Modern type-safe UI framework"
+  - "Tailwind CSS - Utility-first styling with custom design system"
+  - "Framer Motion - Professional animations and micro-interactions"
+  - "Lucide React - Beautiful, customizable icon system"
+  - "React Dropzone - Drag-and-drop file upload with validation"
+  - "React Hot Toast - Elegant notification system"
+  - "React Markdown - Rich text rendering for AI responses"
+  - "Amazon DynamoDB - NoSQL database with global secondary indexes"
+  - "Amazon S3 - Scalable object storage with presigned URLs"
+  - "AWS CloudFormation - Infrastructure as Code deployment"
+  - "IAM - Fine-grained security and access control"
+excerpt_separator: ""
 ---
 
-# AI Unicorn Wardrobe: AI Agent with Strands SDK and Amazon Nova Canvas Virtual Try On
-
+{% raw %}
 > [!WARNING]
 > **Legacy demo.** This project is built on Amazon Nova Canvas, which is now a legacy model on Amazon Bedrock. The code is kept here for reference, but new projects should check the [Bedrock model catalog](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html) for its current replacement before building on it.
 
@@ -45,7 +61,7 @@ A sophisticated AI-powered virtual wardrobe and fashion assistant that combines 
 
 This comprehensive demo showcases the integration of multiple cutting-edge AWS AI services to create a magical fashion assistant powered by unicorn technology. The application combines sophisticated image analysis, conversational AI, and virtual try-on technology to deliver a complete fashion management experience with a whimsical twist.
 
-![AI Unicorn Wardrobe UI](images/ui.jpg)
+![AI Unicorn Wardrobe UI](/sample-ai-possibilities/demos/ai-wardrobe-ai-agent-with-strands-and-canvas-virtual-try-on/images/ui.jpg)
 
 ### Key Capabilities
 
@@ -294,22 +310,22 @@ aws cloudformation describe-stacks --stack-name ai-unicorn-wardrobe 2>/dev/null 
 │ • Virtual Try-On│                      │ • Context Mgmt   │                    │   Integration   │
 │ • Real-time Chat│                      │ • WebSocket Hub  │                    │ • State Mgmt    │
 └─────────────────┘                      └──────────────────┘                    └─────────────────┘
-                                         │                                        │
-                                         │ Bedrock API                           │ boto3 SDK
-                                         ▼                                        ▼
-                               ┌─────────────────────────────────────────────────────────────┐
-                               │                    AWS Services                             │
-                               │                                                             │
-                               │  ┌─────────────┐   ┌─────────────┐   ┌─────────────────┐  │
-                               │  │   Bedrock   │   │  DynamoDB   │   │       S3        │  │
-                               │  │             │   │             │   │                 │  │
-                               │  │• Claude 3.5 │   │• Users      │   │• Clothing       │  │
-                               │  │  Sonnet     │   │• Wardrobe   │   │  Images         │  │
-                               │  │• Nova Canvas│   │  Items      │   │• Try-on Results │  │
-                               │  │• Vision     │   │• Outfits    │   │• Profile Photos │  │
-                               │  │  Analysis   │   │             │   │                 │  │
-                               │  └─────────────┘   └─────────────┘   └─────────────────┘  │
-                               └─────────────────────────────────────────────────────────────┘
+                                                   │                                        │
+                                                   │ Bedrock API                           │ boto3 SDK
+                                                   ▼                                        ▼
+                                         ┌─────────────────────────────────────────────────────────────┐
+                                         │                    AWS Services                             │
+                                         │                                                             │
+                                         │  ┌─────────────┐   ┌─────────────┐   ┌─────────────────┐  │
+                                         │  │   Bedrock   │   │  DynamoDB   │   │       S3        │  │
+                                         │  │             │   │             │   │                 │  │
+                                         │  │• Claude 3.5 │   │• Users      │   │• Clothing       │  │
+                                         │  │  Sonnet     │   │• Wardrobe   │   │  Images         │  │
+                                         │  │• Nova Canvas│   │  Items      │   │• Try-on Results │  │
+                                         │  │• Vision     │   │• Outfits    │   │• Profile Photos │  │
+                                         │  │  Analysis   │   │             │   │                 │  │
+                                         │  └─────────────┘   └─────────────┘   └─────────────────┘  │
+                                         └─────────────────────────────────────────────────────────────┘
 ```
 
 ### Data Flow
@@ -428,11 +444,11 @@ The code in this repo is not production ready, you may want to apply the followi
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
 
 ## Notes
 
@@ -442,12 +458,8 @@ This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENS
 - **Image Quality**: Virtual try-on results depend heavily on input image quality - provide clear guidance to users
 - **Regional Availability**: Amazon Nova Canvas and Claude models may not be available in all AWS regions
 - **Rate Limits**: Be aware of Amazon Bedrock model rate limits and implement appropriate retry logic
-
-
+{% endraw %}
 
 <div class='source-links'>
-  <h3>Full Source Code</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/ai-wardrobe-ai-agent-with-strands-and-canvas-virtual-try-on' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/demos/ai-wardrobe-ai-agent-with-strands-and-canvas-virtual-try-on' class='btn btn-primary'>View on GitHub</a>
 </div>

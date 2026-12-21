@@ -1,68 +1,14 @@
 ---
 title: "06 Invoke Model With Caching"
-date: 2026-10-15
-layout: snippet
-language: python
-description: "06 - Bedrock InvokeModel API + Prompt Caching + AgentCore Code Interpreter
-
-Prompt caching reduces cost and latency when the same system prompt and tool
-definitions are sent across multiple calls — a common pattern in agentic
-workflows where the model is called repeatedly in a tool-use loop.
-
-How it works:
-  1. Mark reusable content (system prompt, tools) with `cache_control`
-  2. First call: tokens are written to cache (slightly higher write cost)
-  3. Subsequent calls: tokens are read from cache (lower cost, lower latency)
-
-IMPORTANT — When to use caching:
-  - USE for content that repeats across calls: system prompts, tool definitions,
-    long reference documents, few-shot examples
-  - AVOID caching content that changes every call (user messages, dynamic context)
-    — cache writes cost MORE than uncached tokens, so caching volatile content
-    increases cost without benefit
-
-NOTE: Prompt caching requires a REGIONAL model ID (e.g., us.anthropic.claude-*).
-Cross-region model IDs (global.*) route requests to different regions, preventing
-cache hits.
-
-Requirements:
-    pip install boto3 bedrock-agentcore
-
-Usage:
-    python 06_invoke_model_with_caching.py"
+date: 2026-02-18
+description: "06 - Bedrock InvokeModel API + Prompt Caching + AgentCore Code Interpreter"
+layout: "snippet"
+language: "python"
 source_file: "snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/06_invoke_model_with_caching.py"
+excerpt_separator: ""
 ---
 
-# 06 Invoke Model With Caching
-
-06 - Bedrock InvokeModel API + Prompt Caching + AgentCore Code Interpreter
-
-Prompt caching reduces cost and latency when the same system prompt and tool
-definitions are sent across multiple calls — a common pattern in agentic
-workflows where the model is called repeatedly in a tool-use loop.
-
-How it works:
-  1. Mark reusable content (system prompt, tools) with `cache_control`
-  2. First call: tokens are written to cache (slightly higher write cost)
-  3. Subsequent calls: tokens are read from cache (lower cost, lower latency)
-
-IMPORTANT — When to use caching:
-  - USE for content that repeats across calls: system prompts, tool definitions,
-    long reference documents, few-shot examples
-  - AVOID caching content that changes every call (user messages, dynamic context)
-    — cache writes cost MORE than uncached tokens, so caching volatile content
-    increases cost without benefit
-
-NOTE: Prompt caching requires a REGIONAL model ID (e.g., us.anthropic.claude-*).
-Cross-region model IDs (global.*) route requests to different regions, preventing
-cache hits.
-
-Requirements:
-    pip install boto3 bedrock-agentcore
-
-Usage:
-    python 06_invoke_model_with_caching.py
-
+{% raw %}
 ```python
 """
 06 - Bedrock InvokeModel API + Prompt Caching + AgentCore Code Interpreter
@@ -186,20 +132,20 @@ TOOLS = [
     {
         "name": "execute_python",
         "description": (
-  "Execute Python code in a secure sandbox environment. "
-  "Use this for calculations, data analysis, statistical tests, "
-  "or to verify results. Common libraries like numpy, pandas, scipy, "
-  "and matplotlib are available. Print output to see results."
+            "Execute Python code in a secure sandbox environment. "
+            "Use this for calculations, data analysis, statistical tests, "
+            "or to verify results. Common libraries like numpy, pandas, scipy, "
+            "and matplotlib are available. Print output to see results."
         ),
         "input_schema": {
-  "type": "object",
-  "properties": {
-      "code": {
-          "type": "string",
-          "description": "Python code to execute"
-      }
-  },
-  "required": ["code"]
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "description": "Python code to execute"
+                }
+            },
+            "required": ["code"]
         },
         # Cache the tool definition — reused on every call in the agentic loop
         "cache_control": {"type": "ephemeral"}
@@ -218,9 +164,9 @@ def execute_code(code: str, session_id: str) -> str:
     parts = []
     for event in response["stream"]:
         if "result" in event:
-  for item in event["result"].get("content", []):
-      if item["type"] == "text":
-          parts.append(item["text"])
+            for item in event["result"].get("content", []):
+                if item["type"] == "text":
+                    parts.append(item["text"])
     return "\n".join(parts)
 
 
@@ -237,25 +183,25 @@ def invoke_with_caching(user_message: str, session_id: str) -> dict:
 
     while True:
         request_body = {
-  "anthropic_version": "bedrock-2023-05-31",
-  "max_tokens": 4096,
-  "system": [
-      {
-          "type": "text",
-          "text": SYSTEM_PROMPT,
-          # Cache the system prompt — identical on every call
-          "cache_control": {"type": "ephemeral"}
-      }
-  ],
-  "messages": messages,
-  "tools": TOOLS
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 4096,
+            "system": [
+                {
+                    "type": "text",
+                    "text": SYSTEM_PROMPT,
+                    # Cache the system prompt — identical on every call
+                    "cache_control": {"type": "ephemeral"}
+                }
+            ],
+            "messages": messages,
+            "tools": TOOLS
         }
 
         response = bedrock.invoke_model(
-  modelId=MODEL_ID,
-  body=json.dumps(request_body),
-  contentType="application/json",
-  accept="application/json"
+            modelId=MODEL_ID,
+            body=json.dumps(request_body),
+            contentType="application/json",
+            accept="application/json"
         )
 
         result = json.loads(response["body"].read())
@@ -269,34 +215,34 @@ def invoke_with_caching(user_message: str, session_id: str) -> dict:
         messages.append({"role": "assistant", "content": result["content"]})
 
         if result["stop_reason"] != "tool_use":
-  answer = "\n".join(
-      b["text"] for b in result["content"] if b["type"] == "text"
-  )
-  return {
-      "answer": answer,
-      "cache_write_tokens": cache_write,
-      "cache_read_tokens": cache_read,
-      "input_tokens": input_tokens,
-  }
+            answer = "\n".join(
+                b["text"] for b in result["content"] if b["type"] == "text"
+            )
+            return {
+                "answer": answer,
+                "cache_write_tokens": cache_write,
+                "cache_read_tokens": cache_read,
+                "input_tokens": input_tokens,
+            }
 
         # Execute requested tools
         tool_results = []
         for block in result["content"]:
-  if block["type"] == "tool_use":
-      try:
-          output = execute_code(block["input"]["code"], session_id)
-          tool_results.append({
-              "type": "tool_result",
-              "tool_use_id": block["id"],
-              "content": [{"type": "text", "text": output}]
-          })
-      except Exception as e:
-          tool_results.append({
-              "type": "tool_result",
-              "tool_use_id": block["id"],
-              "content": [{"type": "text", "text": str(e)}],
-              "is_error": True
-          })
+            if block["type"] == "tool_use":
+                try:
+                    output = execute_code(block["input"]["code"], session_id)
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": block["id"],
+                        "content": [{"type": "text", "text": output}]
+                    })
+                except Exception as e:
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": block["id"],
+                        "content": [{"type": "text", "text": str(e)}],
+                        "is_error": True
+                    })
 
         messages.append({"role": "user", "content": tool_results})
 
@@ -317,8 +263,8 @@ def main():
         # on subsequent calls.
         print("=== Call 1: Calculate mean (cache WRITE) ===")
         r1 = invoke_with_caching(
-  "Calculate the mean of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
-  session_id
+            "Calculate the mean of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+            session_id
         )
         print(f"Answer: {r1['answer'][:200]}")
         print(f"  Cache write: {r1['cache_write_tokens']} tokens")
@@ -330,8 +276,8 @@ def main():
         # Only the user message (new tokens) is processed at full cost.
         print("\n=== Call 2: Calculate std dev (cache READ) ===")
         r2 = invoke_with_caching(
-  "Calculate the standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
-  session_id
+            "Calculate the standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+            session_id
         )
         print(f"Answer: {r2['answer'][:200]}")
         print(f"  Cache write: {r2['cache_write_tokens']} tokens")
@@ -341,8 +287,8 @@ def main():
         # --- Call 3: Another cache READ ---
         print("\n=== Call 3: Calculate median (cache READ) ===")
         r3 = invoke_with_caching(
-  "Calculate the median and mode of [1, 2, 2, 3, 4, 5, 5, 5, 9, 10]",
-  session_id
+            "Calculate the median and mode of [1, 2, 2, 3, 4, 5, 5, 5, 9, 10]",
+            session_id
         )
         print(f"Answer: {r3['answer'][:200]}")
         print(f"  Cache write: {r3['cache_write_tokens']} tokens")
@@ -362,19 +308,17 @@ def main():
 
     finally:
         agentcore.stop_code_interpreter_session(
-  codeInterpreterIdentifier="aws.codeinterpreter.v1",
-  sessionId=session_id
+            codeInterpreterIdentifier="aws.codeinterpreter.v1",
+            sessionId=session_id
         )
         print(f"\nSession stopped: {session_id}")
 
 
 if __name__ == "__main__":
     main()
-
 ```
+{% endraw %}
 
 <div class='source-links'>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/06_invoke_model_with_caching.py' class='btn btn-primary'>
-    View Raw File
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/blob/main/snippets/migration-from-code-execution-tool-to-agentcore-code-interpreter/06_invoke_model_with_caching.py' class='btn btn-primary'>View on GitHub</a>
 </div>

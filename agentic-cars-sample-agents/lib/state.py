@@ -53,7 +53,8 @@ def summarize_state(status: dict, team_code: str, agent_id: str, role: str, atta
             f"{i}: {c.get('role', '?')} {_dist(c.get('position') or {}, bp):.0f}m" for i, c in enumerate(theirs)))
         if nearest is not None:
             lines.append(f"Nearest opponent to the ball: index {theirs.index(nearest)} ({nearest.get('role', '?')}).")
-    chat = status.get("teamChat") or []
+    # The relay lists both coaches' shouts, each tagged with the sender's team code: keep our own.
+    chat = [m for m in (status.get("teamChat") or []) if isinstance(m, dict) and m.get("senderTeamCode") == team_code]
     if chat:
         lines.append("Coach shouts: " + " | ".join(str(m.get("message", ""))[:80] for m in chat[-3:]))
     if coach_instructions:

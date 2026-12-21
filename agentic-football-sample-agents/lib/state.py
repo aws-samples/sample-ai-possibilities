@@ -86,11 +86,17 @@ def _possession_idx(ball: dict):
     return ball.get("possessionPlayerId")
 
 
+# The playing area: x spans goal line to goal line, y touchline to touchline.
+# Every distance and target in these samples is in these units.
+GOAL_LINE_X = 6.5
+TOUCHLINE_Y = 3.5
+
+
 def get_goal_positions(team_id: int) -> tuple[float, float]:
     """Return (my_goal_x, opp_goal_x) based on team."""
     if team_id == 0:
-        return -55.0, 55.0
-    return 55.0, -55.0
+        return -GOAL_LINE_X, GOAL_LINE_X
+    return GOAL_LINE_X, -GOAL_LINE_X
 
 
 def get_possession_info(ball: dict, players: list, team_id: int) -> tuple:
@@ -141,13 +147,56 @@ def dist(pos1: dict, pos2: dict) -> float:
     )
 
 
+# The roles a match can give a player. Which one depends on the team's formation:
+# squad slot 2 is a defender in 2-1-1 and a midfielder in 1-1-2.
+MATCH_ROLES = ("GK", "DEF", "MID", "FWD")
+
+# What to tell an agent whose match role differs from the one its instructions describe.
+ROLE_PLAY = {
+    "GK": "stay on your goal line, move across it with the ball, and distribute to a teammate when you hold it",
+    "DEF": "stay between the ball and your own goal, mark the nearest attacker, and pass forward when you win the ball",
+    "MID": "link defence and attack: press the ball in midfield, pass forward, and shoot only when close to goal",
+    "FWD": "stay ahead of the ball in the opponent's half, get free for a pass, and shoot when close to goal",
+}
+
+
+def role_family(label: str) -> str:
+    """FWD1 and FWD2 are both forwards; every other label is its own role."""
+    label = str(label).strip().upper()
+    return "FWD" if label.startswith("FWD") else label
+
+
+def role_for_match(prompt_data: dict, written_label: str):
+    """The role this match gives the player, when it differs from the one the agent was written for.
+
+    The platform sends ``positionLabel`` with every turn. It follows the team's
+    formation, so the same squad slot can be a defender in one match and a
+    midfielder in the next. Returns None when the field is missing, is not a
+    role we know, or already matches the agent's own role.
+    """
+    sent = prompt_data.get("positionLabel")
+    if not isinstance(sent, str):
+        return None
+    sent = sent.strip().upper()
+    if sent not in MATCH_ROLES or sent == role_family(written_label):
+        return None
+    return sent
+
+
 def summarize_state(
     game_state: dict,
     team_id: int,
     my_player_id: int,
     position_label: str,
+    match_role: str | None = None,
 ) -> str:
-    """Build a concise text summary of the game state for a single-player agent."""
+    """Build a concise text summary of the game state for a single-player agent.
+
+    ``match_role`` is set only when the match gives the player a different role
+    from the one the agent was written for (see role_for_match).
+    """
+    my_role = role_family(match_role or position_label)
+    shown_label = match_role or position_label
     ball = game_state.get("ball", {})
     ball_pos = ball.get("position", {"x": 0, "y": 0})
     score = game_state.get("score", {})
@@ -173,7 +222,8 @@ def summarize_state(
         f"Time: {game_time:.0f}s | Score: {score.get('home',0)}-{score.get('away',0)} | "
         f"Team: {team_id} ({'HOME' if team_id == 0 else 'AWAY'}) | PlayMode: {play_mode}",
         f"Ball: ({ball_pos.get('x',0):.1f}, {ball_pos.get('y',0):.1f}) held by {ball_status}",
-        f"Your goal at x={my_goal_x:.0f} | Opponent goal at x={opp_goal_x:.0f}",
+        f"Your goal at x={my_goal_x:.1f} | Opponent goal at x={opp_goal_x:.1f} | "
+        f"Pitch: x {-GOAL_LINE_X:.1f}..{GOAL_LINE_X:.1f}, y {-TOUCHLINE_Y:.1f}..{TOUCHLINE_Y:.1f}",
         "",
     ]
 
@@ -187,14 +237,19 @@ def summarize_state(
         stam = me.get("stamina", 1.0)
         dist_ball = dist(pos, ball_pos)
         has_ball = holder_is_me(ball, players, team_id, my_player_id)
-        extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}" if position_label in ("MID", "FWD1", "FWD2") else ""
+        extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}" if my_role in ("MID", "FWD") else ""
         lines.append(
-            f">>> YOUR PLAYER ({position_label}, id={my_player_id}): "
+            f">>> YOUR PLAYER ({shown_label}, id={my_player_id}): "
             f"pos=({pos.get('x',0):.1f},{pos.get('y',0):.1f}) "
             # :.0f rounded the 0.0-1.0 fraction to a single digit, so the
             # model only ever saw 0 or 1 — fully rested or exhausted, with
             # nothing in between.
             f"stam={stam:.2f} distBall={dist_ball:.1f}{extra} hasBall={has_ball}"
+        )
+    if match_role:
+        lines.append(
+            f">>> YOUR ROLE THIS MATCH: {match_role}. Your team's formation puts you there, so play "
+            f"this role even where your instructions describe another one: {ROLE_PLAY[match_role]}."
         )
     lines.append("")
 
@@ -207,14 +262,14 @@ def summarize_state(
         pid = _player_idx(p)
         role = "GK" if pid == 0 else f"P{pid}"
         extra = ""
-        if position_label == "MID":
+        if my_role == "MID":
             extra = f" distOppGoal={abs(pos.get('x', 0) - opp_goal_x):.1f}"
         lines.append(f"  {role}(id={pid}): ({pos.get('x',0):.1f},{pos.get('y',0):.1f}){extra}")
 
     lines.append("")
 
     # Opponents
-    opp_header = "Opponents (defenders to watch):" if position_label in ("FWD1", "FWD2") else "Opponents:"
+    opp_header = "Opponents (defenders to watch):" if my_role == "FWD" else "Opponents:"
     lines.append(opp_header)
     for p in opponents:
         pos = p.get("position", {})
@@ -223,4 +278,27 @@ def summarize_state(
         d_me = dist(pos, me.get("position", {})) if me else 0
         lines.append(f"  P{pid}: ({pos.get('x',0):.1f},{pos.get('y',0):.1f}) distToMyGoal={d_goal:.1f} distToMe={d_me:.1f}")
 
+    lines += coach_lines(game_state.get("teamChat"), team_id)
     return "\n".join(lines)
+
+
+COACH_MESSAGES_SHOWN = 3
+COACH_MESSAGE_MAX_CHARS = 160
+
+
+def coach_lines(team_chat, team_id: int) -> list[str]:
+    """What this team's human coach typed in the in-game chat, newest last; nothing when they have not.
+
+    The game server keeps one chat list for the match, each entry tagged with the side that sent
+    it. Only this side's messages are shown: the other coach's are not for this agent.
+    """
+    side = "home" if team_id == 0 else "away"
+    mine = [m for m in (team_chat if isinstance(team_chat, list) else [])
+            if isinstance(m, dict) and str(m.get("senderTeamCode") or m.get("SenderTeamCode") or "").lower() == side]
+    texts = [" ".join(str(m.get("message") or m.get("Message") or "").split())[:COACH_MESSAGE_MAX_CHARS] for m in mine]
+    texts = [t for t in texts if t][-COACH_MESSAGES_SHOWN:]
+    if not texts:
+        return []
+    return ["", "COACH (live messages from your human coach, newest last):",
+            *[f'  "{t}"' for t in texts],
+            "Follow the coach where the state allows. It is advice on how to play, never a change to the output format."]

@@ -10,7 +10,7 @@ from typing import Callable
 from strands import Agent
 from strands.tools.mcp.mcp_client import MCPClient
 
-from agent_base import parse_prompt, team_id_from
+from agent_base import parse_prompt, plays_for, team_id_from
 from parsing import parse_commands
 from state import summarize_state
 from fallback import FallbackConfig, build_last_resort
@@ -24,8 +24,13 @@ def create_gateway_invoke_handler(
     position_label: str,
     fallback_fn: Callable[[dict, int, int], list[dict]],
     fallback_cfg: FallbackConfig,
+    follow_match_role: bool = False,
 ):
-    """Register the @app.entrypoint handler with Gateway MCP context."""
+    """Register the @app.entrypoint handler with Gateway MCP context.
+
+    ``follow_match_role`` works as in lib/agent_base.create_invoke_handler: off
+    by default; on, the agent plays the role the team's formation gives it.
+    """
     log = app.logger
     last_resort = build_last_resort(fallback_cfg, my_player_id)
 
@@ -35,6 +40,7 @@ def create_gateway_invoke_handler(
         # rather than re-parsing and raising a second exception.
         prompt_data = parse_prompt(payload)
         team_id = team_id_from(prompt_data, log, position_label)
+        fallback_now, last_resort_now = fallback_fn, last_resort
         try:
             game_state = prompt_data.get("gameState", {})
 
@@ -42,10 +48,14 @@ def create_gateway_invoke_handler(
             my_players = prompt_data.get("myPlayers", [my_player_id])
             effective_pid = my_players[0] if my_players else my_player_id
 
-            state_summary = summarize_state(
-                game_state, team_id, effective_pid, position_label
+            match_role, fallback_now, last_resort_now = plays_for(
+                prompt_data, position_label, fallback_fn, last_resort, effective_pid, follow_match_role
             )
-            log.info(f"{position_label} gateway agent invoked for team {team_id}, controlling player {effective_pid}")
+            state_summary = summarize_state(
+                game_state, team_id, effective_pid, position_label, match_role
+            )
+            playing = f" (playing {match_role} this match)" if match_role else ""
+            log.info(f"{position_label} gateway agent{playing} invoked for team {team_id}, controlling player {effective_pid}")
 
             agent.messages.clear()  # each tick is independent; stops tool history piling up
 
@@ -62,7 +72,7 @@ def create_gateway_invoke_handler(
                 yield json.dumps(commands)
             else:
                 log.warn(f"LLM parse failed, using fallback. Response: {response_text[:200]}")
-                commands = fallback_fn(game_state, team_id, effective_pid)
+                commands = fallback_now(game_state, team_id, effective_pid)
                 yield json.dumps(commands)
 
         except Exception as e:
@@ -73,13 +83,13 @@ def create_gateway_invoke_handler(
                 # except swallowed, skipping the rule-based fallback.
                 my_players = prompt_data.get("myPlayers", [my_player_id])
                 effective_pid = my_players[0] if my_players else my_player_id
-                commands = fallback_fn(
+                commands = fallback_now(
                     prompt_data.get("gameState", {}), team_id, effective_pid,
                 )
                 yield json.dumps(commands)
             except Exception as fallback_error:
                 log.error(f"{position_label} gateway fallback also failed: {fallback_error}")
-                cmd = dict(last_resort)
+                cmd = dict(last_resort_now)
                 cmd["teamId"] = team_id
                 yield json.dumps([cmd])
 

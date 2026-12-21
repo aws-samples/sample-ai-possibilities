@@ -1,28 +1,27 @@
 ---
 title: "Getting Started with Amazon S3 Vectors and Bedrock Embeddings"
-date: 2026-10-15
-description: "This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file."
-layout: snippet
-difficulty: easy
+date: 2025-07-18
+description: "This notebook demonstrates how to use Amazon S3 Vectors — a new capability in S3 that supports native vector storage and similarity search — in combination with Amazon Bedrock’s Cohere embedding models."
+layout: "snippet"
+difficulty: "easy"
 source_folder: "snippets/s3-vector-search"
-
 tags:
-  - bedrock
-  - s3-vectors
-  - jupyter
-  - embeddings
-  - python
-  - vector-search
+  - "bedrock"
+  - "s3-vectors"
+  - "jupyter"
+  - "embeddings"
+  - "python"
+  - "vector-search"
 technologies:
-  - Python
-  - AWS SDK (Boto3)
-  - Amazon S3 Vectors
-  - Amazon Bedrock (Cohere model)
-  - Jupyter Notebooks
+  - "Python"
+  - "AWS SDK (Boto3)"
+  - "Amazon S3 Vectors"
+  - "Amazon Bedrock (Cohere model)"
+  - "Jupyter Notebooks"
+excerpt_separator: ""
 ---
 
-# Getting Started with Amazon S3 Vectors and Bedrock Embeddings
-
+{% raw %}
 A Jupyter notebook demo that shows how to create a vector index using Amazon S3 Vectors and populate it with Cohere embeddings generated through Amazon Bedrock. It then performs similarity queries and explores metadata-based filtering.
 
 ## Overview
@@ -84,15 +83,13 @@ pip install boto3 notebook
 
 ## Security
 
-See [CONTRIBUTING](../../CONTRIBUTING.md#security-issue-notifications) for more information.
+See [CONTRIBUTING](https://github.com/aws-samples/sample-ai-possibilities/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the [LICENSE](../../LICENSE) file.
+This library is licensed under the MIT-0 License. See the [LICENSE](https://github.com/aws-samples/sample-ai-possibilities/blob/main/LICENSE) file.
+{% endraw %}
 
 <div class='source-links'>
-  <h3>View Source</h3>
-  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/s3-vector-search' class='btn btn-primary'>
-    View on GitHub
-  </a>
+  <a href='https://github.com/aws-samples/sample-ai-possibilities/tree/main/snippets/s3-vector-search' class='btn btn-primary'>View on GitHub</a>
 </div>

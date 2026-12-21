@@ -8,6 +8,7 @@ open space finder, shot evaluator, defensive assignments).
 import os
 from strands import Agent
 from strands.models import BedrockModel
+from model_tuning import request_fields
 from strands.tools.mcp.mcp_client import MCPClient
 from mcp.client.streamable_http import streamablehttp_client
 
@@ -49,7 +50,7 @@ def create_gateway_agent(
       when invoking the agent so tools remain available.
     """
     mcp_client = MCPClient(_create_gateway_transport)
-    model = BedrockModel(model_id=model_id)
+    model = BedrockModel(model_id=model_id, **request_fields(model_id))
 
     # Fetch tool definitions inside the context so the connection is active.
     with mcp_client:

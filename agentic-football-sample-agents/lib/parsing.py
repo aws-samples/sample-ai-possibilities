@@ -3,6 +3,7 @@
 import re
 
 from json_tolerant import parse_json_tolerant
+from state import GOAL_LINE_X, TOUCHLINE_Y
 
 VALID_COMMANDS = {
     "MOVE_TO", "PASS", "SHOOT", "SLIDE_TACKLE", "PRESS_BALL", "INTERCEPT", "MARK",
@@ -35,7 +36,66 @@ def parse_commands(text: str, team_id: int, my_player_id: int, on_recovered=None
         parsed["playerId"] = my_player_id
         return [parsed]
 
+    salvaged = _salvage(text)
+    if salvaged is not None:
+        if on_recovered is not None:
+            on_recovered(text)
+        return _tag_commands([salvaged], team_id, my_player_id)
+
     return []
+
+
+_COMMAND_TYPE = re.compile(r'"commandType"\s*:\s*"([A-Za-z_]+)"')
+_PARAMETERS = re.compile(r'"parameters"\s*:\s*(?=\{)')
+_DURATION = re.compile(r'"duration"\s*:\s*(\d+(?:\.\d+)?)')
+
+
+def _salvage(text: str) -> dict | None:
+    """The first command in a reply whose brackets do not balance, or None.
+
+    Some models close one brace too many after `parameters` now and then:
+    `..."power":0.8}},"duration":0}]`, or `..."power":0.8}}}` with no `]`. No JSON parser takes
+    that, but the command is all there, so its parts are read one by one. A command whose
+    parameters cannot be read is not guessed at.
+    """
+    kind = _COMMAND_TYPE.search(text)
+    if kind is None:
+        return None
+    command: dict = {"commandType": kind.group(1)}
+    rest = text[kind.end():]
+    params = _PARAMETERS.search(rest)
+    if params is not None:
+        parsed = parse_json_tolerant(_balanced_object(rest, params.end()))
+        if parsed is None or not isinstance(parsed[0], dict):
+            return None
+        command["parameters"] = parsed[0]
+    duration = _DURATION.search(rest)
+    if duration is not None:
+        command["duration"] = float(duration.group(1)) if "." in duration.group(1) else int(duration.group(1))
+    return command
+
+
+def _balanced_object(text: str, start: int) -> str:
+    """The `{...}` that opens at `start`, up to its own closing brace; braces inside strings do not count."""
+    depth, in_string, escaped = 0, False, False
+    for i in range(start, len(text)):
+        ch = text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+    return text[start:]
 
 
 def _iter_array_candidates(text: str):
@@ -113,9 +173,9 @@ def _tag_commands(commands: list, team_id: int, my_player_id: int) -> list[dict]
             if cmd["commandType"] == "MOVE_TO":
                 params = cmd.get("parameters", {})
                 if isinstance(params.get("target_x"), (int, float)):
-                    params["target_x"] = _clamp(params["target_x"], -55, 55)
+                    params["target_x"] = _clamp(params["target_x"], -GOAL_LINE_X, GOAL_LINE_X)
                 if isinstance(params.get("target_y"), (int, float)):
-                    params["target_y"] = _clamp(params["target_y"], -35, 35)
+                    params["target_y"] = _clamp(params["target_y"], -TOUCHLINE_Y, TOUCHLINE_Y)
             # Ensure PASS/MARK/FOLLOW_PLAYER/GK_DISTRIBUTE/SLIDE_TACKLE have target_player_id
             # NOTE: the SLIDE_TACKLE default of -1 is not a valid per-team
             # index, and the MARK/FOLLOW_PLAYER default of 0 is the opposing

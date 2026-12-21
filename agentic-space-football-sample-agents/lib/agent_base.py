@@ -12,6 +12,7 @@ import json
 from strands import Agent
 from strands.models import BedrockModel
 
+from model_tuning import request_fields
 from parsing import parse_command
 from state import summarize_state
 import fallback as fb
@@ -19,7 +20,7 @@ import fallback as fb
 
 def create_agent(system_prompt: str, model_id: str = "us.amazon.nova-micro-v1:0") -> Agent:
     """A Strands Agent with the space football starter system prompt."""
-    return Agent(model=BedrockModel(model_id=model_id), system_prompt=system_prompt)
+    return Agent(model=BedrockModel(model_id=model_id, **request_fields(model_id)), system_prompt=system_prompt)
 
 
 def create_invoke_handler(app, agent: Agent, my_agent_id: str, role_label: str):
